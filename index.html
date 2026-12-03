@@ -5,49 +5,79 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>マイミュージック</title>
+<meta name="theme-color" content="#171d36">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kiwi+Maru:wght@400;500&display=swap" rel="stylesheet">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
-:root{--bg:#f6f6f8;--card:#fff;--fg:#17171a;--sub:#6d6d76;--line:#e3e3e8;--acc:#d6336c}
-@media(prefers-color-scheme:dark){:root{--bg:#111114;--card:#1c1c21;--fg:#f2f2f4;--sub:#9a9aa4;--line:#2e2e36;--acc:#ff6b9d}}
+:root{--bg:#171d36;--card:#242c4d;--fg:#f8efe6;--sub:#b4b9d3;--line:#353e66;--acc:#f2b8c0;--on:#171d36;color-scheme:dark}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.4 -apple-system,system-ui,sans-serif;padding:env(safe-area-inset-top) 0 calc(190px + env(safe-area-inset-bottom))}
-main,header{max-width:640px;margin:auto;padding:0 12px}
+html{background:var(--bg)}
+body{margin:0;color:var(--fg);font:16px/1.45 'Kiwi Maru','Hiragino Maru Gothic ProN',serif;padding:env(safe-area-inset-top) 0 calc(100px + env(safe-area-inset-bottom))}
+main,header{max-width:640px;margin:auto;padding:0 14px}
 button,input,select,textarea{font:inherit;color:inherit}
-button,.btn{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;cursor:pointer;min-height:40px}
-.on{background:var(--acc);border-color:var(--acc);color:#fff}
+button,.btn{background:var(--card);border:0;border-radius:18px;padding:8px 14px;cursor:pointer;min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center}
+button.on,.btn.on{background:var(--acc);color:var(--on)}
+.flat{background:transparent}
+button:disabled{opacity:.4}
+[hidden]{display:none!important}
+.sky{position:fixed;left:0;bottom:0;width:100%;height:min(62vh,520px);z-index:-1;pointer-events:none}
+.sky.top{top:0;bottom:auto;height:200px}
+.tw{animation:tw 4s ease-in-out infinite}
+@keyframes tw{0%,100%{opacity:.15}50%{opacity:.95}}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.head{display:flex;align-items:center;gap:8px;margin:14px 0 12px}
+.head h1{flex:1;margin:0;font-size:22px;font-weight:500}
+.head h1 small{font-size:11px}
+#search{width:100%;height:44px;border:0;border-radius:18px;background:var(--card);padding:0 16px;font-size:16px}
+#search::placeholder{color:var(--sub)}
+#tabs{display:flex;gap:8px;overflow-x:auto;margin:12px 0 4px;padding-bottom:2px}
+#tabs button{flex:none;font-size:14px}
 ul{list-style:none;margin:0;padding:0}
-li{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
-.art{width:48px;height:48px;border-radius:8px;background:var(--line) center/cover;flex:none;display:grid;place-items:center;color:var(--sub)}
+li{display:flex;gap:12px;align-items:center;padding:6px 4px;min-height:64px;border-radius:14px}
+li.sel{background:rgba(242,184,192,.18)}
+.art{width:52px;height:52px;border-radius:14px;background:var(--card) center/cover;flex:none}
 .meta{flex:1;min-width:0;cursor:pointer}
 .meta div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meta small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 small{color:var(--sub)}
-.playing .meta>div{color:var(--acc);font-weight:600}
-footer{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:8px 12px calc(8px + env(safe-area-inset-bottom))}
-footer>div{max-width:640px;margin:auto}
-footer .row{margin:6px 0 0;justify-content:space-between;flex-wrap:nowrap;gap:4px}
-#seek{width:100%}
-dialog{width:min(92vw,480px);max-height:85vh;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--fg);padding:16px}
-dialog input[type=text],dialog textarea{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px;margin:4px 0 8px}
-input[type=file]{display:none}
-#msg{color:var(--acc)}
-[hidden]{display:none!important}
+.playing .meta>div{color:var(--acc)}
+.eq{display:flex;align-items:flex-end;gap:2px;height:16px;flex:none}
+.eq i{width:3px;height:16px;background:var(--acc);transform-origin:bottom;animation:eq 1s ease-in-out infinite}
+.eq i:nth-child(2){animation-delay:-.4s}.eq i:nth-child(3){animation-delay:-.7s}
+body:not(.live) .eq i{animation-play-state:paused}
+@keyframes eq{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}
+.check{width:44px;text-align:center;font-size:22px;color:var(--acc)}
 #bar{position:sticky;top:env(safe-area-inset-top);background:var(--bg);padding:6px 0;margin:0;z-index:1}
-li.sel{background:color-mix(in srgb,var(--acc) 18%,transparent)}
-.check{width:40px;text-align:center;font-size:22px;color:var(--acc)}
-button:disabled{opacity:.4}
+#msg{color:var(--acc);font-size:14px}
+footer{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));max-width:620px;margin:auto;background:var(--card);border-radius:20px;padding:10px;display:flex;align-items:center;gap:8px;box-shadow:0 4px 20px rgba(0,0,0,.35)}
+dialog{width:min(92vw,480px);max-height:85vh;border:1px solid var(--line);border-radius:20px;background:var(--card);color:var(--fg);padding:16px}
+dialog::backdrop{background:rgba(8,10,24,.65)}
+dialog button,dialog .btn,dialog select{background:var(--line)}
+dialog button.on{background:var(--acc)}
+dialog input[type=text],dialog textarea{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px;margin:4px 0 8px;font-size:16px}
+#full{width:100%;max-width:100%;height:100%;max-height:100%;margin:0;border:0;border-radius:0;background:var(--bg);padding:calc(10px + env(safe-area-inset-top)) 20px calc(16px + env(safe-area-inset-bottom));isolation:isolate}
+#full .inner{max-width:420px;margin:auto;text-align:center}
+#full button{background:transparent}
+#full button#pp{background:var(--acc);color:var(--on);width:76px;height:76px;border-radius:38px}
+#full button#lyr{background:var(--card);padding:0 28px}
+#full button#shuf,#full button#rep{color:var(--sub)}
+#full button#shuf.on,#full button#rep.on{color:var(--acc);background:var(--card)}
+.spread{display:flex;align-items:center;justify-content:space-between}
+#bigArt{width:min(100%,46vh);aspect-ratio:1;height:auto;border-radius:24px;margin:16px auto}
+#bigTitle{font-size:21px;margin:0;overflow-wrap:anywhere}
+#seek{width:100%;accent-color:var(--acc);margin-top:18px}
+input[type=file]{display:none}
+@media(prefers-reduced-motion:reduce){.tw,.eq i{animation:none}}
 </style>
 </head>
 <body>
+<svg class="sky" viewBox="0 0 390 480" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g transform="translate(0 480) scale(1 1.5) translate(0 -320)"><g fill="#c9cdea" opacity="0.12"><ellipse cx="20" cy="250" rx="90" ry="34"/><ellipse cx="80" cy="232" rx="60" ry="36"/><ellipse cx="150" cy="258" rx="100" ry="28"/></g><g fill="#c9cdea" opacity="0.1"><ellipse cx="330" cy="215" rx="80" ry="30"/><ellipse cx="290" cy="230" rx="70" ry="22"/><ellipse cx="380" cy="196" rx="55" ry="34"/></g><g fill="#e8dcea" opacity="0.16"><ellipse cx="40" cy="320" rx="110" ry="50"/><ellipse cx="150" cy="305" rx="90" ry="40"/><ellipse cx="250" cy="322" rx="120" ry="46"/><ellipse cx="360" cy="300" rx="95" ry="52"/></g></g><g fill="#fff"><path class="tw" style="animation-delay:-0.0s;animation-duration:3.5s" d="M28 211Q29.98 218.02 33.85 220Q29.98 221.98 28 229Q26.02 221.98 22.15 220Q26.02 218.02 28 211Z"/><path class="tw" style="animation-delay:-0.7s;animation-duration:4.3s" d="M352 249Q353.32 253.68 355.9 255Q353.32 256.32 352 261Q350.68 256.32 348.1 255Q350.68 253.68 352 249Z"/><path class="tw" style="animation-delay:-1.4s;animation-duration:5.1s" d="M66 300Q67.1 303.9 69.25 305Q67.1 306.1 66 310Q64.9 306.1 62.75 305Q64.9 303.9 66 300Z"/><path class="tw" style="animation-delay:-2.1s;animation-duration:5.9s" d="M318 319Q320.42 327.58 325.15 330Q320.42 332.42 318 341Q315.58 332.42 310.85 330Q315.58 327.58 318 319Z"/><path class="tw" style="animation-delay:-2.8s;animation-duration:3.5s" d="M182 276Q182.88 279.12 184.6 280Q182.88 280.88 182 284Q181.12 280.88 179.4 280Q181.12 279.12 182 276Z"/><path class="tw" style="animation-delay:-3.5s;animation-duration:4.3s" d="M372 385Q373.1 388.9 375.25 390Q373.1 391.1 372 395Q370.9 391.1 368.75 390Q370.9 388.9 372 385Z"/><path class="tw" style="animation-delay:-4.2s;animation-duration:5.1s" d="M22 369Q23.32 373.68 25.9 375Q23.32 376.32 22 381Q20.68 376.32 18.1 375Q20.68 373.68 22 369Z"/><path class="tw" style="animation-delay:-4.9s;animation-duration:5.9s" d="M120 196Q120.88 199.12 122.6 200Q120.88 200.88 120 204Q119.12 200.88 117.4 200Q119.12 199.12 120 196Z"/><path class="tw" style="animation-delay:-5.6s;animation-duration:3.5s" d="M262 209Q263.32 213.68 265.9 215Q263.32 216.32 262 221Q260.68 216.32 258.1 215Q260.68 213.68 262 209Z"/><path class="tw" style="animation-delay:-6.3s;animation-duration:4.3s" d="M215 391Q215.88 394.12 217.6 395Q215.88 395.88 215 399Q214.12 395.88 212.4 395Q214.12 394.12 215 391Z"/></g></svg>
+<svg class="sky top" viewBox="0 0 390 200" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><g fill="#fff"><path class="tw" style="animation-delay:-2.1s;animation-duration:5.9s" d="M24 75Q25.1 78.9 27.25 80Q25.1 81.1 24 85Q22.9 81.1 20.75 80Q22.9 78.9 24 75Z"/><path class="tw" style="animation-delay:-2.8s;animation-duration:3.5s" d="M250 18Q250.88 21.12 252.6 22Q250.88 22.88 250 26Q249.12 22.88 247.4 22Q249.12 21.12 250 18Z"/><path class="tw" style="animation-delay:-3.5s;animation-duration:4.3s" d="M368 64Q369.32 68.68 371.9 70Q369.32 71.32 368 76Q366.68 71.32 364.1 70Q366.68 68.68 368 64Z"/><path class="tw" style="animation-delay:-4.2s;animation-duration:5.1s" d="M140 147Q140.66 149.34 141.95 150Q140.66 150.66 140 153Q139.34 150.66 138.05 150Q139.34 149.34 140 147Z"/></g></svg>
 <header>
- <h2>マイミュージック <small>v5</small></h2>
- <div class="row">
-  <label class="btn on">＋ MP3を追加<input id="add" type="file" accept="audio/mpeg,.mp3" multiple></label>
-  <select id="view" class="btn" aria-label="表示するリスト"></select>
-  <button id="selMode">選択</button>
-  <button id="newPl">新規プレイリスト</button>
-  <button id="delPl" hidden>このリストを削除</button>
- </div>
+ <div class="head"><h1>マイミュージック <small>v6</small></h1><button id="selMode">選択</button><label class="btn on" aria-label="MP3を追加"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><input id="add" type="file" accept="audio/mpeg,.mp3" multiple></label></div>
+ <input id="search" type="search" placeholder="曲名・アーティストで検索" aria-label="曲を検索">
+ <div id="tabs"></div>
  <div id="msg" role="status"></div>
 </header>
 <main>
@@ -55,19 +85,31 @@ button:disabled{opacity:.4}
  <strong id="count"></strong><button id="all">すべて選択</button><button id="done">完了</button>
  <select id="dest" class="btn" aria-label="追加先"></select><button id="bAdd" class="on">追加</button>
  <button id="bOut">リストから外す</button><button id="bDel">曲を削除</button>
-</div><ul id="list"></ul></main>
-<footer><div>
- <div style="display:flex;gap:10px;align-items:center"><div class="art" id="nowArt">♪</div><div class="meta" id="now"><div id="nowTitle">曲を選んでください</div><small id="nowArtist"></small></div><button id="lyr">歌詞</button></div>
- <input id="seek" type="range" min="0" max="1000" value="0" aria-label="再生位置">
- <small id="time">0:00 / 0:00</small>
- <div class="row"><button id="shuf">シャッフル</button><button id="prev" aria-label="前へ">⏮</button><button id="pp" class="on" aria-label="再生・一時停止">▶</button><button id="next" aria-label="次へ">⏭</button><button id="rep">リピート切</button></div>
-</div></footer>
+</div>
+<ul id="list"></ul>
+<div class="row" style="justify-content:center"><button id="delPl" hidden>このリストを削除</button></div>
+</main>
+<footer><div class="art" id="nowArt"></div><div class="meta" id="now" role="button" tabindex="0" aria-label="再生画面を開く"><div id="nowTitle">曲を選んでください</div><small id="nowArtist"></small></div><button id="pp2" class="flat" aria-label="再生・一時停止"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg></button><button id="next2" class="flat" aria-label="次へ"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 5l10 7-10 7zM17 5h2.5v14H17z"/></svg></button></footer>
+<dialog id="full">
+ <svg class="sky" viewBox="0 0 390 480" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g transform="translate(0 480) scale(1 1.5) translate(0 -320)"><g fill="#c9cdea" opacity="0.12"><ellipse cx="20" cy="250" rx="90" ry="34"/><ellipse cx="80" cy="232" rx="60" ry="36"/><ellipse cx="150" cy="258" rx="100" ry="28"/></g><g fill="#c9cdea" opacity="0.1"><ellipse cx="330" cy="215" rx="80" ry="30"/><ellipse cx="290" cy="230" rx="70" ry="22"/><ellipse cx="380" cy="196" rx="55" ry="34"/></g><g fill="#e8dcea" opacity="0.16"><ellipse cx="40" cy="320" rx="110" ry="50"/><ellipse cx="150" cy="305" rx="90" ry="40"/><ellipse cx="250" cy="322" rx="120" ry="46"/><ellipse cx="360" cy="300" rx="95" ry="52"/></g></g><g fill="#fff"><path class="tw" style="animation-delay:-0.0s;animation-duration:3.5s" d="M28 211Q29.98 218.02 33.85 220Q29.98 221.98 28 229Q26.02 221.98 22.15 220Q26.02 218.02 28 211Z"/><path class="tw" style="animation-delay:-0.7s;animation-duration:4.3s" d="M352 249Q353.32 253.68 355.9 255Q353.32 256.32 352 261Q350.68 256.32 348.1 255Q350.68 253.68 352 249Z"/><path class="tw" style="animation-delay:-1.4s;animation-duration:5.1s" d="M66 300Q67.1 303.9 69.25 305Q67.1 306.1 66 310Q64.9 306.1 62.75 305Q64.9 303.9 66 300Z"/><path class="tw" style="animation-delay:-2.1s;animation-duration:5.9s" d="M318 319Q320.42 327.58 325.15 330Q320.42 332.42 318 341Q315.58 332.42 310.85 330Q315.58 327.58 318 319Z"/><path class="tw" style="animation-delay:-2.8s;animation-duration:3.5s" d="M182 276Q182.88 279.12 184.6 280Q182.88 280.88 182 284Q181.12 280.88 179.4 280Q181.12 279.12 182 276Z"/><path class="tw" style="animation-delay:-3.5s;animation-duration:4.3s" d="M372 385Q373.1 388.9 375.25 390Q373.1 391.1 372 395Q370.9 391.1 368.75 390Q370.9 388.9 372 385Z"/><path class="tw" style="animation-delay:-4.2s;animation-duration:5.1s" d="M22 369Q23.32 373.68 25.9 375Q23.32 376.32 22 381Q20.68 376.32 18.1 375Q20.68 373.68 22 369Z"/><path class="tw" style="animation-delay:-4.9s;animation-duration:5.9s" d="M120 196Q120.88 199.12 122.6 200Q120.88 200.88 120 204Q119.12 200.88 117.4 200Q119.12 199.12 120 196Z"/><path class="tw" style="animation-delay:-5.6s;animation-duration:3.5s" d="M262 209Q263.32 213.68 265.9 215Q263.32 216.32 262 221Q260.68 216.32 258.1 215Q260.68 213.68 262 209Z"/><path class="tw" style="animation-delay:-6.3s;animation-duration:4.3s" d="M215 391Q215.88 394.12 217.6 395Q215.88 395.88 215 399Q214.12 395.88 212.4 395Q214.12 394.12 215 391Z"/></g></svg>
+ <div class="inner">
+  <div class="spread"><button id="fClose" aria-label="閉じる"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><small id="fList"></small><button id="fEdit" aria-label="曲の編集">⋯</button></div>
+  <div class="art" id="bigArt"></div>
+  <h2 id="bigTitle"></h2><small id="bigArtist"></small>
+  <input id="seek" type="range" min="0" max="1000" value="0" aria-label="再生位置">
+  <div class="spread"><small id="t1">0:00</small><small id="t2">0:00</small></div>
+  <div class="spread" style="margin:16px 0"><button id="shuf" aria-label="シャッフル" aria-pressed="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h3c5 0 7 10 12 10h3M3 17h3c2 0 3-1.5 4-3M14 10c1-1.5 2-3 4-3h3M18 4l3 3-3 3M18 14l3 3-3 3"/></svg></button><button id="prev" aria-label="前へ"><svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 5L9 12l10 7zM4.5 5H7v14H4.5z"/></svg></button><button id="pp" aria-label="再生・一時停止"><svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg></button><button id="next" aria-label="次へ"><svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 5l10 7-10 7zM17 5h2.5v14H17z"/></svg></button><button id="rep" aria-label="リピート切"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3l3 3-3 3M4 11V9a3 3 0 0 1 3-3h13M7 21l-3-3 3-3M20 13v2a3 3 0 0 1-3 3H4"/></svg><span id="one"></span></button></div>
+  <button id="lyr">歌詞を表示</button>
+ </div>
+</dialog>
 <audio id="au" preload="auto" playsinline></audio>
 <dialog id="dlg"></dialog>
 <script>
 const $=id=>document.getElementById(id), au=$('au');
 let songs=[], lists=[], db=null, view='all', queue=[], cur=null, url=null, shuffle=false, repeat='off', selecting=false;
 const picked=new Set();
+let query='';
+const SHEEP=new URL('sheep.png',location.href).href;
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const say=t=>$('msg').textContent=t;
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
@@ -143,31 +185,37 @@ async function readTags(file){
 /* 画面 */
 const covers=new Map();
 function coverUrl(s){
- if(!s.cover)return '';
+ if(!s.cover)return SHEEP;
  if(!covers.has(s.id))covers.set(s.id,URL.createObjectURL(s.cover));
  return covers.get(s.id);
 }
-function paint(el,s){const u=s?coverUrl(s):'';el.style.backgroundImage=u?`url(${u})`:'';el.textContent=u?'':'♪'}
+function paint(el,s){el.style.backgroundImage=`url("${s?coverUrl(s):SHEEP}")`}
 const curList=()=>lists.find(l=>l.id===view);
-function visible(){const l=curList();return l?l.ids.map(id=>songs.find(s=>s.id===id)).filter(Boolean):songs}
+function base(){const l=curList();return l?l.ids.map(id=>songs.find(s=>s.id===id)).filter(Boolean):songs}
+const norm=t=>String(t||'').normalize('NFKC').toLowerCase();
+function visible(){const q=norm(query);return q?base().filter(s=>norm(s.title+' '+s.artist).includes(q)):base()}
 function render(){
- $('view').innerHTML='<option value="all">すべての曲</option>'+lists.map(l=>`<option value="${l.id}">${esc(l.name)}</option>`).join('');
- $('view').value=view;$('delPl').hidden=view==='all';
+ $('tabs').innerHTML=[{id:'all',name:'すべて'},...lists].map(l=>`<button data-v="${l.id}" class="${l.id===view?'on':''}" aria-pressed="${l.id===view}">${esc(l.name)}</button>`).join('')+'<button id="newPl" aria-label="新規プレイリスト">＋</button>';
+ $('delPl').hidden=view==='all'||selecting;
  const v=visible();
- $('list').innerHTML=v.map(s=>`<li data-id="${s.id}" class="${s.id===cur?'playing':''} ${picked.has(s.id)?'sel':''}"><div class="art">♪</div><div class="meta" role="button" tabindex="0"><div>${esc(s.title)}</div><small>${esc(s.artist||'不明なアーティスト')}</small></div>${selecting?`<span class="check">${picked.has(s.id)?'☑':'☐'}</span>`:'<button class="more" aria-label="編集">⋯</button>'}</li>`).join('')
-  ||`<li><small>${view==='all'?'「MP3を追加」から曲を選んでください。':'「すべての曲」の⋯ボタンから曲を追加できます。'}</small></li>`;
+ $('list').innerHTML=v.map(s=>`<li data-id="${s.id}" class="${s.id===cur?'playing':''} ${picked.has(s.id)?'sel':''}"><div class="art"></div><div class="meta" role="button" tabindex="0"><div>${esc(s.title)}</div><small>${esc(s.artist||'不明なアーティスト')}</small></div>${s.id===cur?'<span class="eq" aria-label="再生中"><i></i><i></i><i></i></span>':''}${selecting?`<span class="check">${picked.has(s.id)?'☑':'☐'}</span>`:'<button class="more" aria-label="編集">⋯</button>'}</li>`).join('')
+  ||`<li><small>${query?'見つかりませんでした。':view==='all'?'右上の「＋」からMP3を追加してください。':'「すべて」の「選択」から曲を追加できます。'}</small></li>`;
  v.forEach((s,i)=>paint($('list').children[i].firstChild,s));
  const s=songs.find(x=>x.id===cur);
  $('nowTitle').textContent=s?s.title:'曲を選んでください';
  $('nowArtist').textContent=s?s.artist:'';
  paint($('nowArt'),s);
+ paint($('bigArt'),s);
+ $('bigTitle').textContent=s?s.title:'';$('bigArtist').textContent=s?s.artist||'不明なアーティスト':'';
+ $('fList').textContent=curList()?.name||'すべての曲';
+ if(!s&&$('full').open)$('full').close();
  $('selMode').hidden=selecting;$('bar').hidden=!selecting;
  if(!selecting)return;
  const keep=$('dest').value, others=lists.filter(l=>l.id!==view);
  $('dest').innerHTML=others.map(l=>`<option value="${l.id}">${esc(l.name)}</option>`).join('')+'<option value="">新しいリスト…</option>';
  if(others.some(l=>l.id===keep))$('dest').value=keep;
  $('count').textContent=picked.size+'曲';
- $('all').textContent=v.length&&picked.size===v.length?'選択を解除':'すべて選択';
+ $('all').textContent=v.length&&v.every(s=>picked.has(s.id))?'選択を解除':'すべて選択';
  $('bOut').hidden=view==='all';
  for(const id of ['bAdd','bOut','bDel'])$(id).disabled=!picked.size;
  delete $('bDel').dataset.sure;$('bDel').textContent='曲を削除';
@@ -175,7 +223,7 @@ function render(){
 
 /* 再生 */
 function mix(first){
- const ids=visible().map(s=>s.id);
+ const ids=base().map(s=>s.id);
  if(shuffle){
   for(let i=ids.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[ids[i],ids[j]]=[ids[j],ids[i]]}
   if(first){ids.splice(ids.indexOf(first),1);ids.unshift(first)}
@@ -184,7 +232,7 @@ function mix(first){
 }
 function mediaInfo(s){
  if(!('mediaSession' in navigator))return;
- navigator.mediaSession.metadata=new MediaMetadata({title:s.title,artist:s.artist||'',artwork:s.cover?[{src:coverUrl(s),type:s.cover.type}]:[]});
+ navigator.mediaSession.metadata=new MediaMetadata({title:s.title,artist:s.artist||'',artwork:[{src:coverUrl(s),type:s.cover?s.cover.type:'image/png',...(s.cover?{}:{sizes:'600x600'})}]});
 }
 function play(id){ // iPhoneの制限があるので、ここは同期的に実行する
  const s=songs.find(x=>x.id===id);if(!s)return;
@@ -212,12 +260,17 @@ au.addEventListener('timeupdate',()=>{
  if(repeat==='all'||(i>=0&&i<queue.length-1))step(1,true);
 });
 au.onended=()=>step(1,true); // 予備
-au.onplay=()=>{$('pp').textContent='⏸';say('');if('mediaSession' in navigator)navigator.mediaSession.playbackState='playing'};
-au.onpause=()=>{if(au.ended&&queue.indexOf(cur)<queue.length-1)return;$('pp').textContent='▶';if('mediaSession' in navigator)navigator.mediaSession.playbackState='paused'};
+const PLAY='<path d="M7 4l13 8-13 8z"/>', PAUSE='<path d="M6 5h4v14H6zM14 5h4v14h-4z"/>';
+function icons(on){
+ document.body.classList.toggle('live',on);
+ for(const id of ['pp','pp2'])$(id).querySelector('svg').innerHTML=on?PAUSE:PLAY;
+}
+au.onplay=()=>{icons(true);say('');if('mediaSession' in navigator)navigator.mediaSession.playbackState='playing'};
+au.onpause=()=>{if(au.ended&&queue.indexOf(cur)<queue.length-1)return;icons(false);if('mediaSession' in navigator)navigator.mediaSession.playbackState='paused'};
 const fmt=t=>isFinite(t)?Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0'):'0:00';
 au.ontimeupdate=au.onloadedmetadata=()=>{
  $('seek').value=au.duration?au.currentTime/au.duration*1000:0;
- $('time').textContent=fmt(au.currentTime)+' / '+fmt(au.duration);
+ $('t1').textContent=fmt(au.currentTime);$('t2').textContent=fmt(au.duration);
 };
 $('seek').oninput=e=>{if(au.duration)au.currentTime=e.target.value/1000*au.duration};
 // iPhoneでは再生開始後に登録しないと「10秒送り」表示になることがある
@@ -240,7 +293,7 @@ function removeSongs(ids){
 
 /* 一括選択 */
 const setSelecting=on=>{selecting=on;picked.clear();say('');render()};
-const chosen=()=>visible().map(s=>s.id).filter(id=>picked.has(id));
+const chosen=()=>base().map(s=>s.id).filter(id=>picked.has(id));
 function addTo(l){
  const ids=chosen().filter(id=>!l.ids.includes(id));
  l.ids.push(...ids);save('lists',l);setSelecting(false);
@@ -250,7 +303,7 @@ $('selMode').onclick=()=>setSelecting(true);
 $('done').onclick=()=>setSelecting(false);
 $('all').onclick=()=>{
  const v=visible();
- if(picked.size===v.length)picked.clear();else v.forEach(s=>picked.add(s.id));
+ if(v.every(s=>picked.has(s.id)))picked.clear();else v.forEach(s=>picked.add(s.id));
  render();
 };
 $('bAdd').onclick=()=>{
@@ -283,7 +336,7 @@ function edit(id,focusLyrics){
  <button id="eS" class="on">保存</button>
  ${lists.length?`<div class="row"><select id="eP" class="btn" aria-label="追加先">${lists.map(l=>`<option value="${l.id}">${esc(l.name)}</option>`).join('')}</select><button id="eAdd">リストに追加</button></div>`:''}
  <div class="row">${curList()?'<button id="eUp">上へ</button><button id="eDown">下へ</button><button id="eOut">リストから外す</button>':''}<button id="eDel">曲を削除</button></div>`);
- const preview=()=>{const e=$('eArt');if(cover){e.style.backgroundImage=`url(${URL.createObjectURL(cover)})`;e.textContent=''}else{e.style.backgroundImage='';e.textContent='♪'}};
+ const preview=()=>{const e=$('eArt');e.style.backgroundImage=`url("${cover?URL.createObjectURL(cover):SHEEP}")`};
  preview();
  $('eC').onchange=e=>{if(e.target.files[0]){cover=e.target.files[0];preview()}};
  $('eX').onclick=()=>{cover=null;preview()};
@@ -326,30 +379,42 @@ $('list').onclick=e=>{
  mix(li.dataset.id);play(li.dataset.id);
 };
 $('list').onkeydown=e=>{if(e.key==='Enter'&&e.target.classList.contains('meta'))e.target.click()};
-$('view').onchange=e=>{view=e.target.value;picked.clear();render()};
-$('newPl').onclick=()=>{
+$('tabs').onclick=e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.id==='newPl')return newList();
+ view=b.dataset.v;picked.clear();render();
+};
+$('search').oninput=e=>{query=e.target.value.trim();picked.clear();render()};
+function newList(){
  open('<h3>新規プレイリスト</h3><input type="text" id="pN" placeholder="名前"><button id="pS" class="on">作成</button>');
  $('pS').onclick=()=>{const name=$('pN').value.trim();if(!name)return;const l={id:uid(),name,ids:[]};lists.push(l);save('lists',l);view=l.id;picked.clear();$('dlg').close();render()};
-};
+}
 $('delPl').onclick=()=>{
  open('<h3>このプレイリストを削除しますか？</h3><p>曲は残ります。</p><button id="pD" class="on">削除</button>');
  $('pD').onclick=()=>{drop('lists',view);lists=lists.filter(l=>l.id!==view);view='all';picked.clear();$('dlg').close();render()};
 };
 $('lyr').onclick=()=>{
- const s=songs.find(x=>x.id===cur);if(!s)return say('先に曲を再生してください');
+ const s=songs.find(x=>x.id===cur);if(!s)return;
  open(`<h3>${esc(s.title)}</h3><p style="white-space:pre-wrap">${esc(s.lyrics||'歌詞はまだありません。')}</p><button id="lE">歌詞を編集</button>`);
  $('lE').onclick=()=>{$('dlg').close();edit(s.id,true)};
 };
+const openFull=()=>{if(cur)$('full').showModal();else toggle()};
+$('now').onclick=$('nowArt').onclick=openFull;
+$('now').onkeydown=e=>{if(e.key==='Enter')openFull()};
+$('fClose').onclick=()=>$('full').close();
+$('fEdit').onclick=()=>{if(cur)edit(cur)};
+$('pp2').onclick=toggle;$('next2').onclick=()=>step(1);
 $('pp').onclick=toggle;$('next').onclick=()=>step(1);$('prev').onclick=prev;
 $('shuf').onclick=()=>{
- shuffle=!shuffle;$('shuf').classList.toggle('on',shuffle);
+ shuffle=!shuffle;$('shuf').classList.toggle('on',shuffle);$('shuf').setAttribute('aria-pressed',shuffle);
  if(!queue.length)return;
  if(shuffle){const rest=queue.filter(x=>x!==cur);rest.sort(()=>Math.random()-.5);queue=cur?[cur,...rest]:rest}
- else{const order=visible().map(s=>s.id);queue.sort((a,b)=>order.indexOf(a)-order.indexOf(b))}
+ else{const order=base().map(s=>s.id);queue.sort((a,b)=>order.indexOf(a)-order.indexOf(b))}
 };
 $('rep').onclick=()=>{
  repeat={off:'all',all:'one',one:'off'}[repeat];
- $('rep').textContent={off:'リピート切',all:'全曲リピート',one:'1曲リピート'}[repeat];
+ $('rep').setAttribute('aria-label',{off:'リピート切',all:'全曲リピート',one:'1曲リピート'}[repeat]);
+ $('one').textContent=repeat==='one'?'1':'';
  $('rep').classList.toggle('on',repeat!=='off');
  au.loop=repeat==='one';
 };
