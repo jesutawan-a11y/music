@@ -30,20 +30,31 @@ dialog{width:min(92vw,480px);max-height:85vh;border:1px solid var(--line);border
 dialog input[type=text],dialog textarea{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px;margin:4px 0 8px}
 input[type=file]{display:none}
 #msg{color:var(--acc)}
+[hidden]{display:none!important}
+#bar{position:sticky;top:env(safe-area-inset-top);background:var(--bg);padding:6px 0;margin:0;z-index:1}
+li.sel{background:color-mix(in srgb,var(--acc) 18%,transparent)}
+.check{width:40px;text-align:center;font-size:22px;color:var(--acc)}
+button:disabled{opacity:.4}
 </style>
 </head>
 <body>
 <header>
- <h2>マイミュージック <small>v3</small></h2>
+ <h2>マイミュージック <small>v4</small></h2>
  <div class="row">
   <label class="btn on">＋ MP3を追加<input id="add" type="file" accept="audio/mpeg,.mp3" multiple></label>
   <select id="view" class="btn" aria-label="表示するリスト"></select>
+  <button id="selMode">選択</button>
   <button id="newPl">新規プレイリスト</button>
   <button id="delPl" hidden>このリストを削除</button>
  </div>
  <div id="msg" role="status"></div>
 </header>
-<main><ul id="list"></ul></main>
+<main>
+<div id="bar" class="row" hidden>
+ <strong id="count"></strong><button id="all">すべて選択</button><button id="done">完了</button>
+ <select id="dest" class="btn" aria-label="追加先"></select><button id="bAdd" class="on">追加</button>
+ <button id="bOut">リストから外す</button><button id="bDel">曲を削除</button>
+</div><ul id="list"></ul></main>
 <footer><div>
  <div style="display:flex;gap:10px;align-items:center"><div class="art" id="nowArt">♪</div><div class="meta" id="now"><div id="nowTitle">曲を選んでください</div><small id="nowArtist"></small></div><button id="lyr">歌詞</button></div>
  <input id="seek" type="range" min="0" max="1000" value="0" aria-label="再生位置">
@@ -54,7 +65,8 @@ input[type=file]{display:none}
 <dialog id="dlg"></dialog>
 <script>
 const $=id=>document.getElementById(id), au=$('au');
-let songs=[], lists=[], db=null, view='all', queue=[], cur=null, url=null, shuffle=false, repeat='off';
+let songs=[], lists=[], db=null, view='all', queue=[], cur=null, url=null, shuffle=false, repeat='off', selecting=false;
+const picked=new Set();
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const say=t=>$('msg').textContent=t;
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
@@ -141,13 +153,23 @@ function render(){
  $('view').innerHTML='<option value="all">すべての曲</option>'+lists.map(l=>`<option value="${l.id}">${esc(l.name)}</option>`).join('');
  $('view').value=view;$('delPl').hidden=view==='all';
  const v=visible();
- $('list').innerHTML=v.map(s=>`<li data-id="${s.id}" class="${s.id===cur?'playing':''}"><div class="art">♪</div><div class="meta" role="button" tabindex="0"><div>${esc(s.title)}</div><small>${esc(s.artist||'不明なアーティスト')}</small></div><button class="more" aria-label="編集">⋯</button></li>`).join('')
+ $('list').innerHTML=v.map(s=>`<li data-id="${s.id}" class="${s.id===cur?'playing':''} ${picked.has(s.id)?'sel':''}"><div class="art">♪</div><div class="meta" role="button" tabindex="0"><div>${esc(s.title)}</div><small>${esc(s.artist||'不明なアーティスト')}</small></div>${selecting?`<span class="check">${picked.has(s.id)?'☑':'☐'}</span>`:'<button class="more" aria-label="編集">⋯</button>'}</li>`).join('')
   ||`<li><small>${view==='all'?'「MP3を追加」から曲を選んでください。':'「すべての曲」の⋯ボタンから曲を追加できます。'}</small></li>`;
  v.forEach((s,i)=>paint($('list').children[i].firstChild,s));
  const s=songs.find(x=>x.id===cur);
  $('nowTitle').textContent=s?s.title:'曲を選んでください';
  $('nowArtist').textContent=s?s.artist:'';
  paint($('nowArt'),s);
+ $('selMode').hidden=selecting;$('bar').hidden=!selecting;
+ if(!selecting)return;
+ const keep=$('dest').value, others=lists.filter(l=>l.id!==view);
+ $('dest').innerHTML=others.map(l=>`<option value="${l.id}">${esc(l.name)}</option>`).join('')+'<option value="">新しいリスト…</option>';
+ if(others.some(l=>l.id===keep))$('dest').value=keep;
+ $('count').textContent=picked.size+'曲';
+ $('all').textContent=v.length&&picked.size===v.length?'選択を解除':'すべて選択';
+ $('bOut').hidden=view==='all';
+ for(const id of ['bAdd','bOut','bDel'])$(id).disabled=!picked.size;
+ delete $('bDel').dataset.sure;$('bDel').textContent='曲を削除';
 }
 
 /* 再生 */
@@ -207,6 +229,47 @@ au.addEventListener('playing',()=>{
  set('seekto',e=>au.currentTime=e.seekTime);
 });
 
+function removeSongs(ids){
+ const gone=new Set(ids);
+ songs=songs.filter(x=>!gone.has(x.id));queue=queue.filter(x=>!gone.has(x));
+ gone.forEach(id=>drop('songs',id));
+ lists.forEach(p=>{p.ids=p.ids.filter(x=>!gone.has(x));save('lists',p)});
+ if(gone.has(cur)){au.pause();au.removeAttribute('src');au.load();cur=null}
+}
+
+/* 一括選択 */
+const setSelecting=on=>{selecting=on;picked.clear();say('');render()};
+const chosen=()=>visible().map(s=>s.id).filter(id=>picked.has(id));
+function addTo(l){
+ const ids=chosen().filter(id=>!l.ids.includes(id));
+ l.ids.push(...ids);save('lists',l);setSelecting(false);
+ say(`「${l.name}」に${ids.length}曲を追加しました`);
+}
+$('selMode').onclick=()=>setSelecting(true);
+$('done').onclick=()=>setSelecting(false);
+$('all').onclick=()=>{
+ const v=visible();
+ if(picked.size===v.length)picked.clear();else v.forEach(s=>picked.add(s.id));
+ render();
+};
+$('bAdd').onclick=()=>{
+ const l=lists.find(x=>x.id===$('dest').value);
+ if(l)return addTo(l);
+ open('<h3>新しいリストに追加</h3><input type="text" id="pN" placeholder="名前"><button id="pS" class="on">作成して追加</button>');
+ $('pS').onclick=()=>{const name=$('pN').value.trim();if(!name)return;const n={id:uid(),name,ids:[]};lists.push(n);$('dlg').close();addTo(n)};
+};
+$('bOut').onclick=()=>{
+ const l=curList();if(!l)return;
+ const n=picked.size;
+ l.ids=l.ids.filter(id=>!picked.has(id));queue=queue.filter(id=>!picked.has(id));save('lists',l);
+ setSelecting(false);say(`${n}曲をリストから外しました`);
+};
+$('bDel').onclick=()=>{
+ const b=$('bDel'),n=picked.size;
+ if(!b.dataset.sure){b.dataset.sure=1;b.textContent=`もう一度押すと${n}曲を削除`;return}
+ removeSongs(chosen());setSelecting(false);say(`${n}曲を削除しました`);
+};
+
 /* ダイアログ */
 function open(html){$('dlg').innerHTML=html+'<div class="row"><button id="close">閉じる</button></div>';$('dlg').showModal();$('close').onclick=()=>$('dlg').close()}
 function edit(id,focusLyrics){
@@ -236,9 +299,7 @@ function edit(id,focusLyrics){
  }
  $('eDel').onclick=e=>{
   if(!e.target.dataset.sure){e.target.dataset.sure=1;e.target.textContent='もう一度押すと削除';return}
-  songs=songs.filter(x=>x.id!==id);queue=queue.filter(x=>x!==id);drop('songs',id);
-  lists.forEach(p=>{p.ids=p.ids.filter(x=>x!==id);save('lists',p)});
-  if(cur===id){au.pause();au.removeAttribute('src');au.load();cur=null}
+  removeSongs([id]);
   $('dlg').close();render();
  };
  if(focusLyrics)$('eL').focus();
@@ -259,18 +320,19 @@ $('add').onchange=async e=>{
 };
 $('list').onclick=e=>{
  const li=e.target.closest('li[data-id]');if(!li)return;
+ if(selecting){const id=li.dataset.id;picked.has(id)?picked.delete(id):picked.add(id);return render()}
  if(e.target.closest('.more'))return edit(li.dataset.id);
  mix(li.dataset.id);play(li.dataset.id);
 };
 $('list').onkeydown=e=>{if(e.key==='Enter'&&e.target.classList.contains('meta'))e.target.click()};
-$('view').onchange=e=>{view=e.target.value;render()};
+$('view').onchange=e=>{view=e.target.value;picked.clear();render()};
 $('newPl').onclick=()=>{
  open('<h3>新規プレイリスト</h3><input type="text" id="pN" placeholder="名前"><button id="pS" class="on">作成</button>');
- $('pS').onclick=()=>{const name=$('pN').value.trim();if(!name)return;const l={id:uid(),name,ids:[]};lists.push(l);save('lists',l);view=l.id;$('dlg').close();render()};
+ $('pS').onclick=()=>{const name=$('pN').value.trim();if(!name)return;const l={id:uid(),name,ids:[]};lists.push(l);save('lists',l);view=l.id;picked.clear();$('dlg').close();render()};
 };
 $('delPl').onclick=()=>{
  open('<h3>このプレイリストを削除しますか？</h3><p>曲は残ります。</p><button id="pD" class="on">削除</button>');
- $('pD').onclick=()=>{drop('lists',view);lists=lists.filter(l=>l.id!==view);view='all';$('dlg').close();render()};
+ $('pD').onclick=()=>{drop('lists',view);lists=lists.filter(l=>l.id!==view);view='all';picked.clear();$('dlg').close();render()};
 };
 $('lyr').onclick=()=>{
  const s=songs.find(x=>x.id===cur);if(!s)return say('先に曲を再生してください');
