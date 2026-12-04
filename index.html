@@ -13,7 +13,7 @@
 :root{--bg:#171d36;--card:#242c4d;--fg:#f8efe6;--sub:#b4b9d3;--line:#353e66;--acc:#f2b8c0;--on:#171d36;color-scheme:dark}
 *{box-sizing:border-box}
 html{background:var(--bg)}
-body{margin:0;color:var(--fg);font:16px/1.45 var(--font,'Kiwi Maru'),'Kiwi Maru','Hiragino Maru Gothic ProN',serif;padding:env(safe-area-inset-top) 0 calc(100px + env(safe-area-inset-bottom))}
+body{margin:0;color:var(--fg);font:16px/1.45 var(--font,'Kiwi Maru'),'Kiwi Maru','Hiragino Maru Gothic ProN',serif;padding:env(safe-area-inset-top) 0 calc(170px + env(safe-area-inset-bottom))}
 main,header{max-width:640px;margin:auto;padding:0 14px}
 button,input,select,textarea{font:inherit;color:inherit}
 button,.btn{background:var(--card);border:0;border-radius:18px;padding:8px 14px;cursor:pointer;min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center}
@@ -55,7 +55,7 @@ body:not(.live) .eq i{animation-play-state:paused}
 .check{width:44px;text-align:center;font-size:22px;color:var(--acc)}
 #bar{position:sticky;top:env(safe-area-inset-top);background:var(--bg);padding:6px 0;margin:0;z-index:1}
 #msg{color:var(--acc);font-size:14px}
-footer{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));max-width:620px;margin:auto;background:var(--card);border-radius:20px;padding:10px;display:flex;align-items:center;gap:8px;box-shadow:0 4px 20px rgba(0,0,0,.35)}
+footer{position:fixed;left:10px;right:10px;bottom:calc(72px + env(safe-area-inset-bottom));max-width:620px;margin:auto;background:var(--card);border-radius:20px;padding:10px;display:flex;align-items:center;gap:8px;box-shadow:0 4px 20px rgba(0,0,0,.35)}
 dialog{width:min(92vw,480px);max-height:85vh;border:1px solid var(--line);border-radius:20px;background:var(--card);color:var(--fg);padding:16px}
 dialog::backdrop{background:rgba(8,10,24,.65)}
 dialog button,dialog .btn,dialog select{background:var(--line)}
@@ -73,6 +73,19 @@ dialog input[type=text],dialog textarea{width:100%;background:var(--bg);border:1
 #bigTitle{font-size:21px;margin:0;overflow-wrap:anywhere}
 #seek{width:100%;accent-color:var(--acc);margin-top:18px}
 input[type=file]{display:none}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:2}
+nav button{flex:1;flex-direction:column;gap:2px;min-height:62px;border-radius:0;background:transparent;color:var(--sub);font-size:11px;padding:6px 2px}
+nav button[aria-current=page]{color:var(--acc)}
+#homeBox,#dressBox{display:flex;flex-direction:column;gap:14px;margin-top:4px}
+#homeArt{width:min(62%,230px);aspect-ratio:1;height:auto;border-radius:30px;margin:4px auto}
+.panel{display:flex;align-items:center;gap:14px;background:var(--card);border-radius:22px;padding:14px}
+button.panel{width:100%;display:block;text-align:left}
+.panel .art{width:72px;height:72px}
+.panel button{background:var(--acc);color:var(--on);width:48px;height:48px;border-radius:24px;flex:none}
+.gauge{height:8px;border-radius:4px;background:var(--line);margin-top:10px;overflow:hidden}
+.gauge i{display:block;height:100%;background:var(--acc)}
+#coverBox{display:flex;align-items:center;gap:14px;margin:10px 0}
+#plArt{width:110px;height:110px;border-radius:20px}
 .handle{width:48px;height:48px;flex:none;font-size:22px;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 li.drag{background:rgba(242,184,192,.25)}
 #sortPl li{min-height:52px}
@@ -131,8 +144,8 @@ body.live .fx{display:block}
 .tfly{animation:tfly 6s ease-in-out infinite}@keyframes tfly{0%,100%{opacity:.15;transform:translate(0,0)}50%{opacity:1;transform:translate(16px,-22px)}}
 .ttw{animation:tw 4s ease-in-out infinite}
 .swatch{width:48px;height:48px;border-radius:14px;flex:none}
-#dlg .themes button{width:100%;justify-content:flex-start;gap:12px;margin:4px 0;text-align:left;background:var(--line)}
-#dlg .themes button.on{background:var(--acc);color:var(--on)}
+.themes button{width:100%;justify-content:flex-start;gap:12px;margin:4px 0;text-align:left;background:var(--line)}
+.themes button.on{background:var(--acc);color:var(--on)}
 #party{text-align:center}
 @media(prefers-reduced-motion:reduce){.tfx>*{animation:none}}
 </style>
@@ -143,14 +156,22 @@ body.live .fx{display:block}
 <svg class="sky" viewBox="0 0 390 480" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g transform="translate(0 480) scale(1 1.5) translate(0 -320)"><g class="cl c1"><ellipse cx="20" cy="250" rx="90" ry="34"/><ellipse cx="80" cy="232" rx="60" ry="36"/><ellipse cx="150" cy="258" rx="100" ry="28"/></g><g class="cl c2"><ellipse cx="330" cy="215" rx="80" ry="30"/><ellipse cx="290" cy="230" rx="70" ry="22"/><ellipse cx="380" cy="196" rx="55" ry="34"/></g><g class="cl c3"><ellipse cx="40" cy="320" rx="110" ry="50"/><ellipse cx="150" cy="305" rx="90" ry="40"/><ellipse cx="250" cy="322" rx="120" ry="46"/><ellipse cx="360" cy="300" rx="95" ry="52"/></g></g><g fill="#fff"><path class="tw" style="animation-delay:-0.0s;animation-duration:3.5s" d="M28 211Q29.98 218.02 33.85 220Q29.98 221.98 28 229Q26.02 221.98 22.15 220Q26.02 218.02 28 211Z"/><path class="tw" style="animation-delay:-0.7s;animation-duration:4.3s" d="M352 249Q353.32 253.68 355.9 255Q353.32 256.32 352 261Q350.68 256.32 348.1 255Q350.68 253.68 352 249Z"/><path class="tw" style="animation-delay:-1.4s;animation-duration:5.1s" d="M66 300Q67.1 303.9 69.25 305Q67.1 306.1 66 310Q64.9 306.1 62.75 305Q64.9 303.9 66 300Z"/><path class="tw" style="animation-delay:-2.1s;animation-duration:5.9s" d="M318 319Q320.42 327.58 325.15 330Q320.42 332.42 318 341Q315.58 332.42 310.85 330Q315.58 327.58 318 319Z"/><path class="tw" style="animation-delay:-2.8s;animation-duration:3.5s" d="M182 276Q182.88 279.12 184.6 280Q182.88 280.88 182 284Q181.12 280.88 179.4 280Q181.12 279.12 182 276Z"/><path class="tw" style="animation-delay:-3.5s;animation-duration:4.3s" d="M372 385Q373.1 388.9 375.25 390Q373.1 391.1 372 395Q370.9 391.1 368.75 390Q370.9 388.9 372 385Z"/><path class="tw" style="animation-delay:-4.2s;animation-duration:5.1s" d="M22 369Q23.32 373.68 25.9 375Q23.32 376.32 22 381Q20.68 376.32 18.1 375Q20.68 373.68 22 369Z"/><path class="tw" style="animation-delay:-4.9s;animation-duration:5.9s" d="M120 196Q120.88 199.12 122.6 200Q120.88 200.88 120 204Q119.12 200.88 117.4 200Q119.12 199.12 120 196Z"/><path class="tw" style="animation-delay:-5.6s;animation-duration:3.5s" d="M262 209Q263.32 213.68 265.9 215Q263.32 216.32 262 221Q260.68 216.32 258.1 215Q260.68 213.68 262 209Z"/><path class="tw" style="animation-delay:-6.3s;animation-duration:4.3s" d="M215 391Q215.88 394.12 217.6 395Q215.88 395.88 215 399Q214.12 395.88 212.4 395Q214.12 394.12 215 391Z"/></g></svg>
 <svg class="sky top" viewBox="0 0 390 200" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><g fill="#fff"><path class="tw" style="animation-delay:-2.1s;animation-duration:5.9s" d="M24 75Q25.1 78.9 27.25 80Q25.1 81.1 24 85Q22.9 81.1 20.75 80Q22.9 78.9 24 75Z"/><path class="tw" style="animation-delay:-2.8s;animation-duration:3.5s" d="M250 18Q250.88 21.12 252.6 22Q250.88 22.88 250 26Q249.12 22.88 247.4 22Q249.12 21.12 250 18Z"/><path class="tw" style="animation-delay:-3.5s;animation-duration:4.3s" d="M368 64Q369.32 68.68 371.9 70Q369.32 71.32 368 76Q366.68 71.32 364.1 70Q366.68 68.68 368 64Z"/><path class="tw" style="animation-delay:-4.2s;animation-duration:5.1s" d="M140 147Q140.66 149.34 141.95 150Q140.66 150.66 140 153Q139.34 150.66 138.05 150Q139.34 149.34 140 147Z"/></g></svg>
 <header>
- <div class="head"><h1>マイミュージック <small>v20</small></h1><button id="selMode">選択</button><label class="btn on" aria-label="MP3を追加"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><input id="add" type="file" accept="audio/mpeg,.mp3" multiple></label></div>
+ <div class="head"><h1>マイミュージック <small>v21</small></h1><button id="selMode">選択</button><label class="btn on" aria-label="MP3を追加"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><input id="add" type="file" accept="audio/mpeg,.mp3" multiple></label></div>
  <input id="search" type="search" placeholder="曲名・アーティストで検索" aria-label="曲を検索">
- <div id="tabs"></div>
  <div id="plHead" class="plHead" hidden><button id="back">‹ 一覧</button><strong id="plName"></strong></div>
- <div class="row" style="justify-content:flex-end;margin:6px 0 0"><button id="dress">🎨 着せ替え</button><button id="backup">バックアップ</button><button id="sortMode">⇅ 並べ替え</button></div>
+ <div id="coverBox" hidden><div class="art" id="plArt"></div><div class="row" style="flex-direction:column;align-items:flex-start;margin:0"><label class="btn">表紙を変える<input id="coverIn" type="file" accept="image/*"></label><button id="coverOff">羊の表紙に戻す</button></div></div>
+ <div id="sortRow" class="row" style="justify-content:flex-end;margin:6px 0 0"><button id="sortMode">⇅ 並べ替え</button></div>
  <div id="msg" role="status"></div>
 </header>
 <main>
+<div id="homeBox">
+ <div id="greet"></div>
+ <div class="art" id="homeArt"></div>
+ <div class="panel"><div class="art" id="resArt"></div><div class="meta" id="resInfo" role="button" tabindex="0"><small id="resLabel"></small><div id="resTitle"></div><small id="resTime"></small></div><button id="resPlay" aria-label="再生・一時停止"></button></div>
+ <button id="progress" class="panel"></button>
+ <div style="text-align:center"><button id="backup">バックアップ</button></div>
+</div>
+<div id="dressBox" hidden></div>
 <div id="bar" class="row" hidden>
  <strong id="count"></strong><button id="all">すべて選択</button><button id="done">完了</button>
  <select id="dest" class="btn" aria-label="追加先"></select><button id="bAdd" class="on">追加</button>
@@ -162,6 +183,7 @@ body.live .fx{display:block}
 <div class="row" style="justify-content:center"><button id="delPl" hidden>このリストを削除</button></div>
 </main>
 <footer><div class="art" id="nowArt"></div><div class="meta" id="now" role="button" tabindex="0" aria-label="再生画面を開く"><div id="nowTitle">曲を選んでください</div><small id="nowArtist"></small></div><button id="pp2" class="flat" aria-label="再生・一時停止"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg></button><button id="next2" class="flat" aria-label="次へ"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 5l10 7-10 7zM17 5h2.5v14H17z"/></svg></button></footer>
+<nav aria-label="メニュー"><button data-p="home"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7M5 10v10h14V10"/></svg><span>ホーム</span></button><button data-p="lists"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h6l2 2h10v11H3z"/></svg><span>プレイリスト</span></button><button data-p="songs"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg><span>曲</span></button><button data-p="dress"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c3 0 1-3 3-4s6 1 6-5-4-9-9-9z"/><circle cx="8" cy="9" r="1"/><circle cx="13" cy="7.5" r="1"/><circle cx="7" cy="14" r="1"/></svg><span>着せ替え</span></button></nav>
 <dialog id="full">
  <div class="scene" aria-hidden="true"></div><div class="tfx" aria-hidden="true"></div>
  <div class="season" aria-hidden="true"></div><div class="shoot" aria-hidden="true"></div><div class="shoot two" aria-hidden="true"></div>
@@ -184,6 +206,7 @@ const $=id=>document.getElementById(id), au=$('au');
 let songs=[], lists=[], db=null, view='all', queue=[], cur=null, url=null, shuffle=false, repeat='off', selecting=false;
 const picked=new Set();
 let query='';
+let page='home';
 let resume=null, savedAt=0, savedLen=0;
 let sorting=false, dragging=false, meta={id:'__meta',songs:[],tabs:[]};
 let stats={id:'__stats',count:0,theme:'stars',told:0};
@@ -284,16 +307,56 @@ const viewName=()=>curList()?.name||(view==='none'?'未分類':'すべての曲'
 function base(){const l=curList();return l?l.ids.map(id=>songs.find(s=>s.id===id)).filter(Boolean):view==='none'?unsorted():songs}
 const norm=t=>String(t||'').normalize('NFKC').toLowerCase();
 function visible(){const q=norm(query);return q?base().filter(s=>norm(s.title+' '+s.artist).includes(q)):base()}
+const plUrls=new Map(); // プレイリストの表紙
+function paintCover(el,l){
+ if(l?.cover&&!plUrls.has(l.id))plUrls.set(l.id,URL.createObjectURL(l.cover));
+ el.style.backgroundImage=`url("${l?.cover?plUrls.get(l.id):SHEEP}")`;
+}
+function renderPages(){
+ const opened=curList(), detail=page==='lists'&&view!=='lists', songsPage=page==='songs'||detail;
+ $('homeBox').hidden=page!=='home';$('dressBox').hidden=page!=='dress';
+ $('plHead').hidden=!detail;$('coverBox').hidden=!(detail&&opened)||selecting||sorting;
+ if(opened){paintCover($('plArt'),opened);$('coverOff').hidden=!opened.cover}
+ $('plBox').hidden=!(page==='lists'&&view==='lists')||sorting;
+ $('list').hidden=!songsPage;$('search').hidden=!songsPage;
+ $('selMode').hidden=!songsPage||selecting||sorting;
+ $('sortRow').hidden=page==='home'||page==='dress'||view==='none';
+ $('sortBox').hidden=!sorting||page==='home'||page==='dress';
+ if(!songsPage)$('bar').hidden=true;
+ $('delPl').hidden=!(detail&&opened)||selecting||sorting;
+ document.querySelector('.head label').hidden=page==='dress';
+ document.querySelector('footer').hidden=page==='home';
+ for(const b of document.querySelectorAll('nav button'))b.dataset.p===page?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');
+ if(page==='home')renderHome();
+ if(page==='dress')renderDress();
+}
+function renderHome(){
+ const h=new Date().getHours();
+ $('greet').textContent=h>=5&&h<10?'おはよう。いい一日を☀️':h>=10&&h<16?'こんにちは。ひと休みしよう🎵':h>=16&&h<19?'おかえり。夕方の音楽をどうぞ🌇':'こんばんは。今夜もゆっくり🌙';
+ paint($('homeArt'),null);
+ const s=songs.find(x=>x.id===cur);
+ paint($('resArt'),s);
+ $('resLabel').textContent=s?(au.paused?'続きから聴く':'再生中'):'音楽を聴こう';
+ $('resTitle').textContent=s?s.title:songs.length?'▶で再生':'右上の＋で曲を追加';
+ renderResTime();
+ $('resPlay').innerHTML=`<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${au.paused?PLAY:PAUSE}</svg>`;
+ const next=THEMES.find(t=>!unlocked(t)), prevNeed=Math.max(...THEMES.filter(unlocked).map(t=>t.need));
+ $('progress').innerHTML=`<span>聴いた曲数 <b>${stats.count}曲</b></span><br><small>${next?`${next.name}まで あと${next.need-stats.count}曲`:'着せ替えはすべて解放しました🎉'}</small><div class="gauge"><i style="width:${next?(stats.count-prevNeed)/(next.need-prevNeed)*100:100}%"></i></div>`;
+}
+function renderResTime(){
+ if(!cur){$('resTime').textContent='';return}
+ const len=au.duration||savedLen;
+ $('resTime').textContent=fmt(resume??au.currentTime)+(len?' / '+fmt(len):'');
+}
 function render(){
  if(dragging)return;
  const inLists=view==='lists', opened=curList();
- const tab=(v,label,on)=>`<button data-v="${v}" class="${on?'on':''}" aria-pressed="${on}">${label}</button>`;
- $('tabs').innerHTML=tab('all','すべて',view==='all')+tab('lists',`プレイリスト（${lists.length}）`,view==='lists'||!!opened)+tab('none',`未分類（${unsorted().length}）`,view==='none');
- $('plHead').hidden=!opened;$('plName').textContent=opened?.name||'';
+ $('plName').textContent=opened?.name||(view==='none'?'未分類':'');
  $('plBox').hidden=!inLists||sorting;$('list').hidden=inLists;
  $('search').hidden=inLists;
- $('plList').innerHTML=lists.map(l=>`<li data-id="${l.id}"><div class="art"></div><div class="meta" role="button" tabindex="0"><div>${esc(l.name)}</div><small>${l.ids.length}曲</small></div><span aria-hidden="true">›</span></li>`).join('')||'<li><small>まだありません。上のボタンで作れます。</small></li>';
- lists.forEach((l,i)=>paint($('plList').children[i].firstChild,songs.find(x=>x.id===l.ids[0])));
+ const plRow=(id,name,info)=>`<li data-id="${id}"><div class="art"></div><div class="meta" role="button" tabindex="0"><div>${esc(name)}</div><small>${info}</small></div><span aria-hidden="true">›</span></li>`;
+ $('plList').innerHTML=lists.map(l=>plRow(l.id,l.name,`${l.ids.length}曲`)).join('')+plRow('none','未分類',`${unsorted().length}曲・自動`);
+ [...lists,null].forEach((l,i)=>paintCover($('plList').children[i].firstChild,l));
  $('delPl').hidden=!opened||selecting||sorting;
  $('sortMode').textContent=sorting?'並べ替えを終了':'⇅ 並べ替え';$('sortMode').classList.toggle('on',sorting);$('sortMode').hidden=selecting||view==='none';
  $('search').disabled=sorting;
@@ -318,6 +381,7 @@ function render(){
  $('fList').textContent=viewName();
  if(!s&&$('full').open)$('full').close();
  $('selMode').hidden=selecting||sorting||inLists;$('bar').hidden=!selecting;
+ renderPages();
  if(!selecting)return;
  const keep=$('dest').value, others=lists.filter(l=>l.id!==view);
  $('dest').innerHTML=others.map(l=>`<option value="${l.id}">${esc(l.name)}</option>`).join('')+'<option value="">新しいリスト…</option>';
@@ -522,6 +586,8 @@ function edit(id,focusLyrics){
 
 $('add').onchange=async e=>{
  const files=[...e.target.files];e.target.value='';
+ // 開いているプレイリストがあればそこへ。それ以外は「曲」の画面に表示
+ if(!(page==='lists'&&curList())){view='all';page='songs'}
  try{await navigator.storage?.persist?.()}catch(x){}
  let n=0;
  for(const f of files){
@@ -531,7 +597,6 @@ $('add').onchange=async e=>{
   songs.push(s);save('songs',s);
   const l=curList();if(l){l.ids.push(s.id);save('lists',l)}
  }
- if(view==='lists')view='all';
  say(`${n}曲を追加しました`);render();
 };
 $('list').onclick=e=>{
@@ -543,13 +608,37 @@ $('list').onclick=e=>{
 };
 $('list').onkeydown=e=>{if(e.key==='Enter'&&e.target.classList.contains('meta'))e.target.click()};
 function go(v){
- view=v;if(v==='none')sorting=false;selecting=false;query='';$('search').value='';picked.clear();say('');render();scrollTo(0,0);
+ page=v==='all'?'songs':'lists';
+ view=v;selecting=false;sorting=false;query='';$('search').value='';picked.clear();say('');render();scrollTo(0,0);
 }
-$('tabs').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.v)};
+function openPage(p){
+ if(p==='songs')return go('all');
+ if(p==='lists')return go('lists');
+ page=p;selecting=false;sorting=false;picked.clear();say('');render();scrollTo(0,0);
+}
+document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(b)openPage(b.dataset.p)};
 $('back').onclick=()=>go('lists');
 $('plList').onclick=e=>{const li=e.target.closest('li[data-id]');if(li)go(li.dataset.id)};
 $('plList').onkeydown=e=>{if(e.key==='Enter')e.target.click()};
 $('newPl').onclick=()=>newList();
+async function shrink(file){ // 保存容量を抑えるため、中央を正方形に切り抜いて縮小
+ const u=URL.createObjectURL(file), img=new Image();
+ try{
+  img.src=u;await img.decode();
+  const side=Math.min(img.naturalWidth,img.naturalHeight), size=Math.min(side,600), c=document.createElement('canvas');
+  c.width=c.height=size;
+  c.getContext('2d').drawImage(img,(img.naturalWidth-side)/2,(img.naturalHeight-side)/2,side,side,0,0,size,size);
+  return await new Promise((ok,ng)=>c.toBlob(b=>b?ok(b):ng(new Error('image')),'image/jpeg',.85));
+ }finally{URL.revokeObjectURL(u)}
+}
+function setCover(l,blob){
+ l.cover=blob;plUrls.delete(l.id);save('lists',l);render();
+}
+$('coverIn').onchange=async e=>{
+ const f=e.target.files[0], l=curList();e.target.value='';if(!f||!l)return;
+ try{setCover(l,await shrink(f))}catch(x){say('この画像は使えませんでした。')}
+};
+$('coverOff').onclick=()=>{const l=curList();if(l)setCover(l,null)};
 $('search').oninput=e=>{query=e.target.value.trim();picked.clear();render()};
 function newList(){
  open('<h3>新規プレイリスト</h3><input type="text" id="pN" placeholder="名前"><button id="pS" class="on">作成</button>');
@@ -632,7 +721,9 @@ function fromData(d){
 async function makeBackup(){
  const out=[];
  for(const s of songs)out.push({id:s.id,file:s.file.name||'',size:s.file.size,title:s.title,artist:s.artist,lyrics:s.lyrics,cover:s.cover?await toData(s.cover):null});
- const data={app:'mymusic',version:1,songs:out,lists:lists.map(l=>({name:l.name,ids:l.ids})),stats:{count:stats.count,theme:stats.theme,told:stats.told}};
+ const pls=[];
+ for(const l of lists)pls.push({name:l.name,ids:l.ids,cover:l.cover?await toData(l.cover):null});
+ const data={app:'mymusic',version:1,songs:out,lists:pls,stats:{count:stats.count,theme:stats.theme,told:stats.told}};
  const d=new Date(), day=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
  return new File([JSON.stringify(data)],`mymusic-backup-${day}.json`,{type:'application/json'});
 }
@@ -657,7 +748,9 @@ async function restoreBackup(file){
  const order=data.lists.map(a=>{
   let l=lists.find(x=>x.name===a.name);
   if(!l){l={id:uid(),name:String(a.name),ids:[]};lists.push(l)}
-  const front=ids(a.ids);l.ids=[...front,...l.ids.filter(i=>!front.includes(i))];save('lists',l);
+  const front=ids(a.ids);l.ids=[...front,...l.ids.filter(i=>!front.includes(i))];
+  if(a.cover){l.cover=fromData(a.cover);plUrls.delete(l.id)}
+  save('lists',l);
   return l.id;
  });
  meta.tabs=order;meta.songs=ids(data.songs.map(a=>a.id));
@@ -670,7 +763,7 @@ async function restoreBackup(file){
 }
 $('backup').onclick=()=>{
  open(`<h3>バックアップ</h3>
- <p>曲名・歌詞・ジャケット・プレイリスト・聴いた曲数を保存します。<b>MP3は含まれません。</b></p>
+ <p>曲名・歌詞・ジャケット・プレイリスト（表紙）・聴いた曲数を保存します。<b>MP3は含まれません。</b></p>
  <div class="row"><button id="bkMake" class="on">バックアップを作る</button><label class="btn">ファイルから復元<input id="bkLoad" type="file" accept=".json,application/json"></label></div>
  <p id="bkMsg" role="status"></p>`);
  $('bkMake').onclick=async()=>{
@@ -744,7 +837,7 @@ au.addEventListener('timeupdate',()=>{
  if(!au.paused&&!au.seeking&&lastAt&&d>0&&d<=wall+0.7)heard+=d;
  lastPos=pos;lastAt=now;
  if(counted||!(au.duration>0))return;
- if(heard>=(au.duration<31?au.duration*0.85-0.3:30)){counted=true;stats.count++;save('lists',stats);celebrate()}
+ if(heard>=(au.duration<31?au.duration*0.85-0.3:30)){counted=true;stats.count++;save('lists',stats);if(page==='home'||page==='dress')render();celebrate()}
 });
 for(const ev of ['seeking','pause','play','emptied'])au.addEventListener(ev,()=>lastAt=0);
 function celebrate(){
@@ -755,17 +848,22 @@ function celebrate(){
  const t=fresh[fresh.length-1];
  $('party').innerHTML=`<h3>✨ 新しい着せ替え ✨</h3><p>${fresh.map(x=>`「${x.name}」`).join('')}が使えるようになりました🐑</p><div class="row" style="justify-content:center"><button id="pUse" class="on">「${t.name}」にする</button><button id="pLater">あとで</button></div>`;
  $('party').showModal();
- $('pUse').onclick=()=>{stats.theme=t.key;save('lists',stats);applyTheme();$('party').close()};
+ $('pUse').onclick=()=>{stats.theme=t.key;save('lists',stats);applyTheme();render();$('party').close()};
  $('pLater').onclick=()=>$('party').close();
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)celebrate()});
-function dressUp(){
+function renderDress(){
  const next=THEMES.find(t=>!unlocked(t));
- open(`<h3>着せ替え</h3><p>聴いた曲数：<b>${stats.count}曲</b><br><small>${next?`次の「${next.name}」まで あと${next.need-stats.count}曲`:'すべて解放しました🎉'}</small></p>
- <div class="themes">${THEMES.map(t=>`<button data-k="${t.key}" class="${(document.documentElement.dataset.theme||'stars')===t.key?'on':''}" ${unlocked(t)?'':'disabled'}><span class="swatch" style="background:linear-gradient(${t.colors})"></span><span>${t.name}<br>${unlocked(t)?'':`🔒 あと${t.need-stats.count}曲`}</span></button>`).join('')}</div>`);
- for(const b of $('dlg').querySelectorAll('.themes button'))b.onclick=()=>{stats.theme=b.dataset.k;save('lists',stats);applyTheme();$('dlg').close();dressUp()};
+ $('dressBox').innerHTML=`<div class="panel" style="display:block">聴いた曲数：<b>${stats.count}曲</b><br><small>${next?`次の「${next.name}」まで あと${next.need-stats.count}曲`:'すべて解放しました🎉'}</small></div>
+ <div class="themes">${THEMES.map(t=>`<button data-k="${t.key}" class="${(document.documentElement.dataset.theme||'stars')===t.key?'on':''}" ${unlocked(t)?'':'disabled'}><span class="swatch" style="background:linear-gradient(${t.colors})"></span><span>${t.name}<br>${unlocked(t)?'':`🔒 あと${t.need-stats.count}曲`}</span></button>`).join('')}</div>`;
+ for(const b of $('dressBox').querySelectorAll('.themes button'))b.onclick=()=>{stats.theme=b.dataset.k;save('lists',stats);applyTheme();render()};
 }
-$('dress').onclick=dressUp;
+$('resPlay').onclick=()=>toggle();
+$('resInfo').onclick=()=>openFull();
+$('resInfo').onkeydown=e=>{if(e.key==='Enter')openFull()};
+$('progress').onclick=()=>openPage('dress');
+for(const ev of ['play','pause'])au.addEventListener(ev,()=>{if(page==='home')renderHome()});
+au.addEventListener('timeupdate',()=>{if(page==='home')renderResTime()});
 
 /* 時間帯で背景を変える */
 function applyTime(){
