@@ -32,7 +32,7 @@ button:disabled{opacity:.4}
 #search{width:100%;height:44px;border:0;border-radius:18px;background:var(--card);padding:0 16px;font-size:16px}
 #search::placeholder{color:var(--sub)}
 #tabs{display:flex;gap:8px;margin:12px 0 4px}
-#tabs button{flex:1;font-size:14px}
+#tabs button{flex:1;font-size:13px;padding:8px 4px;white-space:nowrap}
 .plHead{display:flex;align-items:center;gap:8px;margin:8px 0 0}
 .plHead strong{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-weight:500}
 #plList li{cursor:pointer}
@@ -120,7 +120,7 @@ body.live .fx{display:block}
 <svg class="sky" viewBox="0 0 390 480" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g transform="translate(0 480) scale(1 1.5) translate(0 -320)"><g class="cl c1"><ellipse cx="20" cy="250" rx="90" ry="34"/><ellipse cx="80" cy="232" rx="60" ry="36"/><ellipse cx="150" cy="258" rx="100" ry="28"/></g><g class="cl c2"><ellipse cx="330" cy="215" rx="80" ry="30"/><ellipse cx="290" cy="230" rx="70" ry="22"/><ellipse cx="380" cy="196" rx="55" ry="34"/></g><g class="cl c3"><ellipse cx="40" cy="320" rx="110" ry="50"/><ellipse cx="150" cy="305" rx="90" ry="40"/><ellipse cx="250" cy="322" rx="120" ry="46"/><ellipse cx="360" cy="300" rx="95" ry="52"/></g></g><g fill="#fff"><path class="tw" style="animation-delay:-0.0s;animation-duration:3.5s" d="M28 211Q29.98 218.02 33.85 220Q29.98 221.98 28 229Q26.02 221.98 22.15 220Q26.02 218.02 28 211Z"/><path class="tw" style="animation-delay:-0.7s;animation-duration:4.3s" d="M352 249Q353.32 253.68 355.9 255Q353.32 256.32 352 261Q350.68 256.32 348.1 255Q350.68 253.68 352 249Z"/><path class="tw" style="animation-delay:-1.4s;animation-duration:5.1s" d="M66 300Q67.1 303.9 69.25 305Q67.1 306.1 66 310Q64.9 306.1 62.75 305Q64.9 303.9 66 300Z"/><path class="tw" style="animation-delay:-2.1s;animation-duration:5.9s" d="M318 319Q320.42 327.58 325.15 330Q320.42 332.42 318 341Q315.58 332.42 310.85 330Q315.58 327.58 318 319Z"/><path class="tw" style="animation-delay:-2.8s;animation-duration:3.5s" d="M182 276Q182.88 279.12 184.6 280Q182.88 280.88 182 284Q181.12 280.88 179.4 280Q181.12 279.12 182 276Z"/><path class="tw" style="animation-delay:-3.5s;animation-duration:4.3s" d="M372 385Q373.1 388.9 375.25 390Q373.1 391.1 372 395Q370.9 391.1 368.75 390Q370.9 388.9 372 385Z"/><path class="tw" style="animation-delay:-4.2s;animation-duration:5.1s" d="M22 369Q23.32 373.68 25.9 375Q23.32 376.32 22 381Q20.68 376.32 18.1 375Q20.68 373.68 22 369Z"/><path class="tw" style="animation-delay:-4.9s;animation-duration:5.9s" d="M120 196Q120.88 199.12 122.6 200Q120.88 200.88 120 204Q119.12 200.88 117.4 200Q119.12 199.12 120 196Z"/><path class="tw" style="animation-delay:-5.6s;animation-duration:3.5s" d="M262 209Q263.32 213.68 265.9 215Q263.32 216.32 262 221Q260.68 216.32 258.1 215Q260.68 213.68 262 209Z"/><path class="tw" style="animation-delay:-6.3s;animation-duration:4.3s" d="M215 391Q215.88 394.12 217.6 395Q215.88 395.88 215 399Q214.12 395.88 212.4 395Q214.12 394.12 215 391Z"/></g></svg>
 <svg class="sky top" viewBox="0 0 390 200" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><g fill="#fff"><path class="tw" style="animation-delay:-2.1s;animation-duration:5.9s" d="M24 75Q25.1 78.9 27.25 80Q25.1 81.1 24 85Q22.9 81.1 20.75 80Q22.9 78.9 24 75Z"/><path class="tw" style="animation-delay:-2.8s;animation-duration:3.5s" d="M250 18Q250.88 21.12 252.6 22Q250.88 22.88 250 26Q249.12 22.88 247.4 22Q249.12 21.12 250 18Z"/><path class="tw" style="animation-delay:-3.5s;animation-duration:4.3s" d="M368 64Q369.32 68.68 371.9 70Q369.32 71.32 368 76Q366.68 71.32 364.1 70Q366.68 68.68 368 64Z"/><path class="tw" style="animation-delay:-4.2s;animation-duration:5.1s" d="M140 147Q140.66 149.34 141.95 150Q140.66 150.66 140 153Q139.34 150.66 138.05 150Q139.34 149.34 140 147Z"/></g></svg>
 <header>
- <div class="head"><h1>マイミュージック <small>v18</small></h1><button id="selMode">選択</button><label class="btn on" aria-label="MP3を追加"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><input id="add" type="file" accept="audio/mpeg,.mp3" multiple></label></div>
+ <div class="head"><h1>マイミュージック <small>v19</small></h1><button id="selMode">選択</button><label class="btn on" aria-label="MP3を追加"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><input id="add" type="file" accept="audio/mpeg,.mp3" multiple></label></div>
  <input id="search" type="search" placeholder="曲名・アーティストで検索" aria-label="曲を検索">
  <div id="tabs"></div>
  <div id="plHead" class="plHead" hidden><button id="back">‹ 一覧</button><strong id="plName"></strong></div>
@@ -252,30 +252,32 @@ function coverUrl(s){
 }
 function paint(el,s){el.style.backgroundImage=`url("${s?coverUrl(s):SHEEP}")`}
 const curList=()=>lists.find(l=>l.id===view);
-function base(){const l=curList();return l?l.ids.map(id=>songs.find(s=>s.id===id)).filter(Boolean):songs}
+const unsorted=()=>{const used=new Set(lists.flatMap(l=>l.ids));return songs.filter(s=>!used.has(s.id))};
+const viewName=()=>curList()?.name||(view==='none'?'未分類':'すべての曲');
+function base(){const l=curList();return l?l.ids.map(id=>songs.find(s=>s.id===id)).filter(Boolean):view==='none'?unsorted():songs}
 const norm=t=>String(t||'').normalize('NFKC').toLowerCase();
 function visible(){const q=norm(query);return q?base().filter(s=>norm(s.title+' '+s.artist).includes(q)):base()}
 function render(){
  if(dragging)return;
  const inLists=view==='lists', opened=curList();
  const tab=(v,label,on)=>`<button data-v="${v}" class="${on?'on':''}" aria-pressed="${on}">${label}</button>`;
- $('tabs').innerHTML=tab('all','すべて',view==='all')+tab('lists',`プレイリスト（${lists.length}）`,view!=='all');
+ $('tabs').innerHTML=tab('all','すべて',view==='all')+tab('lists',`プレイリスト（${lists.length}）`,view==='lists'||!!opened)+tab('none',`未分類（${unsorted().length}）`,view==='none');
  $('plHead').hidden=!opened;$('plName').textContent=opened?.name||'';
  $('plBox').hidden=!inLists||sorting;$('list').hidden=inLists;
  $('search').hidden=inLists;
  $('plList').innerHTML=lists.map(l=>`<li data-id="${l.id}"><div class="art"></div><div class="meta" role="button" tabindex="0"><div>${esc(l.name)}</div><small>${l.ids.length}曲</small></div><span aria-hidden="true">›</span></li>`).join('')||'<li><small>まだありません。上のボタンで作れます。</small></li>';
  lists.forEach((l,i)=>paint($('plList').children[i].firstChild,songs.find(x=>x.id===l.ids[0])));
  $('delPl').hidden=!opened||selecting||sorting;
- $('sortMode').textContent=sorting?'並べ替えを終了':'⇅ 並べ替え';$('sortMode').classList.toggle('on',sorting);$('sortMode').hidden=selecting;
+ $('sortMode').textContent=sorting?'並べ替えを終了':'⇅ 並べ替え';$('sortMode').classList.toggle('on',sorting);$('sortMode').hidden=selecting||view==='none';
  $('search').disabled=sorting;
  $('sortBox').hidden=!sorting;
  const handle=name=>`<button class="handle" aria-label="${esc(name)}を移動（ドラッグか上下キー）">≡</button>`;
  $('sortPl').hidden=!inLists;$('sortPl').previousElementSibling.hidden=!inLists;$('sortSongs').hidden=inLists;
  $('sortPl').innerHTML=lists.map(l=>`<li data-id="${l.id}"><div class="meta"><div>${esc(l.name)}</div></div>${handle(l.name)}</li>`).join('')||'<li><small>プレイリストはまだありません。</small></li>';
- $('sortSongs').textContent=`「${curList()?.name||'すべて'}」の曲の順番`;
+ $('sortSongs').textContent=`「${viewName()}」の曲の順番`;
  const v=inLists?[]:visible();
  $('list').innerHTML=v.map(s=>`<li data-id="${s.id}" class="${s.id===cur?'playing':''} ${picked.has(s.id)?'sel':''}"><div class="art"></div><div class="meta" role="button" tabindex="0"><div>${esc(s.title)}</div><small>${esc(s.artist||'不明なアーティスト')}</small></div>${s.id===cur?'<span class="eq" aria-label="再生中"><i></i><i></i><i></i></span>':''}${sorting?handle(s.title):selecting?`<span class="check">${picked.has(s.id)?'☑':'☐'}</span>`:'<button class="more" aria-label="編集">⋯</button>'}</li>`).join('')
-  ||`<li><small>${query?'見つかりませんでした。':view==='all'?'右上の「＋」からMP3を追加してください。':'「すべて」の「選択」から曲を追加できます。'}</small></li>`;
+  ||`<li><small>${query?'見つかりませんでした。':view==='none'?'未分類の曲はありません。':view==='all'?'右上の「＋」からMP3を追加してください。':'「すべて」の「選択」から曲を追加できます。'}</small></li>`;
  v.forEach((s,i)=>paint($('list').children[i].firstChild,s));
  const s=songs.find(x=>x.id===cur);
  $('nowTitle').textContent=s?s.title:'曲を選んでください';
@@ -286,7 +288,7 @@ function render(){
  $('lyricsText').textContent=s?.lyrics||'歌詞はまだありません。';
  if($('lyrics').dataset.id!==(s?.id||'')){$('lyrics').dataset.id=s?.id||'';$('lyrics').scrollTop=0}
  $('bigTitle').textContent=s?s.title:'';$('bigArtist').textContent=s?s.artist||'不明なアーティスト':'';
- $('fList').textContent=curList()?.name||'すべての曲';
+ $('fList').textContent=viewName();
  if(!s&&$('full').open)$('full').close();
  $('selMode').hidden=selecting||sorting||inLists;$('bar').hidden=!selecting;
  if(!selecting)return;
@@ -295,7 +297,7 @@ function render(){
  if(others.some(l=>l.id===keep))$('dest').value=keep;
  $('count').textContent=picked.size+'曲';
  $('all').textContent=v.length&&v.every(s=>picked.has(s.id))?'選択を解除':'すべて選択';
- $('bOut').hidden=view==='all';
+ $('bOut').hidden=!curList();
  for(const id of ['bAdd','bOut','bDel'])$(id).disabled=!picked.size;
  delete $('bDel').dataset.sure;$('bDel').textContent='曲を削除';
 }
@@ -514,7 +516,7 @@ $('list').onclick=e=>{
 };
 $('list').onkeydown=e=>{if(e.key==='Enter'&&e.target.classList.contains('meta'))e.target.click()};
 function go(v){
- view=v;selecting=false;query='';$('search').value='';picked.clear();say('');render();scrollTo(0,0);
+ view=v;if(v==='none')sorting=false;selecting=false;query='';$('search').value='';picked.clear();say('');render();scrollTo(0,0);
 }
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.v)};
 $('back').onclick=()=>go('lists');
@@ -582,7 +584,7 @@ au.addEventListener('timeupdate',()=>{
 function restoreLast(){
  let last;try{last=JSON.parse(localStorage.getItem(KEY))}catch(e){}
  const s=last&&songs.find(x=>x.id===last.id);if(!s)return;
- view=lists.some(l=>l.id===last.view)?last.view:'all';
+ view=last.view==='none'||lists.some(l=>l.id===last.view)?last.view:'all';
  shuffle=!!last.shuffle;repeat=['all','one'].includes(last.repeat)?last.repeat:'off';
  showModes();
  queue=(last.queue||[]).filter(id=>songs.some(x=>x.id===id));
