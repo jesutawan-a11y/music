@@ -1,5 +1,5 @@
 // プロンプト工房を電波がなくても開けるように、画面の部品を端末に保存する
-const CACHE='promptkobo-v1';
+const CACHE='promptkobo-v2';
 const CORE=['./','icon.png'];
 self.addEventListener('install',e=>{
  e.waitUntil(caches.open(CACHE).then(c=>Promise.all(CORE.map(u=>c.add(new Request(u,{cache:'reload'})).catch(()=>{})))).then(()=>self.skipWaiting()));

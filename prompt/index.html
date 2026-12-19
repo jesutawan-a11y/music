@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>プロンプト工房</title>
-<meta name="claude:search" content="画像生成AI向けのプロンプトを作るツール。キャラクターの髪や目、服、表情、ポーズと、構図、場面、画風をボタンで選ぶと、Midjourney、Stable Diffusion・NovelAI、ChatGPT・Gemini向けの英語プロンプトや日本語の指示文ができあがる。選んだ構図はプレビューの枠に人形で描かれ、キャラの保存とコピー履歴もある。">
+<meta name="claude:search" content="生成AI向けのプロンプトを作るツール。絵はキャラクターや構図、場面、画風をボタンで選ぶとStable Diffusion、PixAI、Midjourney、ChatGPT向けの文ができ、構図が人形で描かれる。声はElevenLabsの声デザイン文と感情タグ付きセリフ、音楽はSunoのスタイル文と構成タグ付き歌詞を作れる。キャラの保存とコピー履歴つき。">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="プロンプト工房">
 <link rel="apple-touch-icon" href="icon.png">
@@ -32,6 +32,10 @@ h3{font-size:15px;margin:18px 0 8px;color:var(--sub)}
 header{background:var(--pink);padding-top:max(20px,env(safe-area-inset-top))}
 .top{max-width:1240px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:24px;align-items:center}
 .top p{margin:12px 0 18px;max-width:30em}
+#modes{display:flex;gap:6px;background:var(--bg);border-radius:999px;padding:5px;width:max-content;max-width:100%;margin-bottom:18px}
+#modes button{background:transparent;padding:6px 20px;font-weight:700}
+#modes button[aria-pressed=true]{background:var(--acc);color:var(--on)}
+.tags button{font-size:14px;min-height:38px;padding:4px 12px;background:var(--card);font-family:ui-monospace,Menlo,monospace}
 #targets{display:flex;flex-wrap:wrap;gap:8px}
 #targets button{background:var(--bg)}
 #targets button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
@@ -66,7 +70,8 @@ label{display:block;font-size:14px;color:var(--sub);margin:14px 0 6px}
 .empty{color:var(--sub);font-size:15px;margin:0}
 aside{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--ink);color:var(--bg);border-radius:22px 22px 0 0;padding:12px max(16px,env(safe-area-inset-left)) calc(12px + env(safe-area-inset-bottom));box-shadow:0 -6px 24px rgba(0,0,0,.18)}
 aside .hd{display:flex;align-items:center;gap:8px}
-aside .hd strong{flex:1;font-family:'Mochiy Pop One',sans-serif;font-weight:400;font-size:17px}
+aside .hd strong{flex:1;font-family:'Mochiy Pop One',sans-serif;font-weight:400;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+aside .hd button{padding:8px 12px}
 aside button{background:rgba(255,255,255,.14);color:inherit}
 :root[data-theme=light] aside button,:root:not([data-theme]) aside button{background:light-dark(rgba(255,255,255,.14),rgba(0,0,0,.1))}
 aside .pri{background:var(--acc);color:#fff}
@@ -95,8 +100,9 @@ aside.open #outs{max-height:min(62vh,640px)}
 <header class="band">
  <div class="top">
   <div>
+   <div id="modes" role="group" aria-label="作るもの"><button data-mode="img">絵</button><button data-mode="voice">声</button><button data-mode="music">音楽</button></div>
    <h1>プロンプト工房</h1>
-   <p>キャラクターと構図をボタンで選ぶだけで、画像生成AIにそのまま貼れるプロンプトができる。まずは使うAIを選んで。</p>
+   <p id="lead"></p>
    <div id="targets" role="group" aria-label="使うAI"></div>
   </div>
   <div class="stage">
@@ -105,11 +111,12 @@ aside.open #outs{max-height:min(62vh,640px)}
   </div>
  </div>
 </header>
-<nav><div class="scroll"><a href="#chara">キャラクター</a><a href="#comp">構図</a><a href="#scene">場面</a><a href="#style">画風</a><a href="#finish">仕上げ</a><a href="#saved">保存と履歴</a></div></nav>
+<nav><div class="scroll" id="navl"></div></nav>
 
 <main class="band" style="padding-top:0">
  <div class="wrap">
   <div>
+   <div data-m="img">
    <section id="chara">
     <h2>キャラクター</h2>
     <div id="ctabs"></div>
@@ -147,15 +154,60 @@ aside.open #outs{max-height:min(62vh,640px)}
     <input type="text" id="neg" placeholder="例：text, extra people">
     <div class="row" style="margin-top:16px">
      <button id="rand" class="ghost">構図と場面をおまかせ</button>
-     <button id="reset" class="ghost">ぜんぶ消す</button>
     </div>
    </section>
+   </div>
+   <div data-m="voice">
+   <section id="vbase">
+    <h2>どんな声？</h2>
+    <div class="row"><button id="fromChar" class="ghost">絵のキャラから引き継ぐ</button></div>
+    <div id="vchips1"></div>
+   </section>
+   <section id="vfeel">
+    <h2>声の感じ</h2>
+    <div id="vchips2"></div>
+    <label for="vextra">ほかに伝えたいこと</label>
+    <input type="text" id="vextra" placeholder="例：slight lisp, speaks with a smile">
+   </section>
+   <section id="vscript">
+    <h2>セリフ</h2>
+    <p class="note">感情タグを押すと、カーソルの位置に入る。タグはEleven v3で効く。声デザインの試し読みには100文字以上いる。</p>
+    <div class="chips tags" id="vtags"></div>
+    <label for="vtext">しゃべらせる文（最初は見本が入ってる）</label>
+    <textarea id="vtext" rows="5"></textarea>
+   </section>
+   </div>
+   <div data-m="music">
+   <section id="mstyle">
+    <h2>曲のスタイル</h2>
+    <div id="mchips1"></div>
+    <div class="grid2">
+     <div><label for="mbpm">BPM（わかれば）</label><input type="text" id="mbpm" inputmode="numeric" placeholder="例：128"></div>
+     <div><label for="mextra">ほかに伝えたいこと</label><input type="text" id="mextra" placeholder="例：catchy hook, big drop"></div>
+    </div>
+    <p class="note">アーティスト名はSunoでは使えないから、雰囲気を言葉で書いてね。</p>
+   </section>
+   <section id="msound">
+    <h2>歌と楽器</h2>
+    <div id="mchips2"></div>
+   </section>
+   <section id="mlyric">
+    <h2>歌詞</h2>
+    <div class="grid2"><div><label for="mtitle">曲のタイトル</label><input type="text" id="mtitle" placeholder="例：月の羊"></div></div>
+    <p class="note">構成タグを押すと、カーソルの位置に入る。</p>
+    <div class="chips tags" id="mtags"></div>
+    <div class="row" style="margin-top:8px"><button id="skel" class="ghost">構成のひな形を入れる</button></div>
+    <label for="mlyrics">歌詞</label>
+    <textarea id="mlyrics" rows="10" placeholder="[Verse]&#10;ここに歌詞を書く&#10;&#10;[Chorus]&#10;サビの歌詞"></textarea>
+   </section>
+   </div>
    <section id="saved" style="border:0">
     <h2>保存と履歴</h2>
     <h3>保存したキャラ</h3>
     <div id="lib"></div>
     <h3>コピーしたプロンプト</h3>
     <div id="hist"></div>
+    <div class="row" style="margin-top:20px"><button id="reset" class="ghost">この画面の入力をぜんぶ消す</button></div>
    </section>
   </div>
   <aside id="panel" aria-live="polite">
@@ -166,6 +218,7 @@ aside.open #outs{max-height:min(62vh,640px)}
  </div>
 </main>
 <div id="toast" hidden><span id="toastTxt"></span><button id="toastBtn" hidden>元に戻す</button></div>
+
 
 <script>
 {
@@ -191,11 +244,44 @@ const G={
  light:['光',0,[['柔らかい光','soft lighting'],['逆光','backlighting'],['リムライト','rim light'],['ドラマチック','dramatic lighting'],['映画みたい','cinematic lighting'],['ネオン','neon lights'],['ろうそくの灯り','candlelight'],['光の粒','light particles']]],
  mood:['雰囲気',0,[['穏やか','peaceful'],['ほのぼの','cozy'],['切ない','melancholic'],['幻想的','dreamy'],['ミステリアス','mysterious'],['元気','energetic'],['不気味','eerie']]],
  art:['画風',1,[['アニメ調','anime style','an anime-style illustration'],['厚塗り','painterly','a painterly digital illustration'],['水彩','watercolor','a watercolor painting'],['油絵','oil painting','an oil painting'],['写真風','photorealistic','a photorealistic image'],['3DCG','3d render','a 3D render'],['ドット絵','pixel art','pixel art'],['絵本','storybook illustration','a storybook illustration'],['線画','lineart','a black-and-white line drawing'],['浮世絵','ukiyo-e','an ukiyo-e style print'],['ちびキャラ','chibi','a chibi-style illustration'],['90年代アニメ','1990s anime style','a 1990s anime-style illustration']]],
- color:['色',0,[['パステル','pastel colors'],['鮮やか','vibrant colors'],['寒色','cool color palette'],['暖色','warm color palette'],['モノクロ','monochrome'],['セピア','sepia']]]
+ color:['色',0,[['パステル','pastel colors'],['鮮やか','vibrant colors'],['寒色','cool color palette'],['暖色','warm color palette'],['モノクロ','monochrome'],['セピア','sepia']]],
+ // 声（ElevenLabs）
+ vgender:['性別',1,[['女性','female'],['男性','male'],['中性的','androgynous']]],
+ vage:['年齢',1,[['子ども','child'],['10代','teenage'],['20代','young adult'],['30〜40代','middle-aged'],['お年寄り','elderly']]],
+ vlang:['言語・なまり',1,[['日本語','Japanese'],['アメリカ英語','American English'],['イギリス英語','British English'],['オーストラリア英語','Australian English'],['日本語なまりの英語','Japanese-accented English'],['韓国語','Korean'],['中国語','Mandarin Chinese']]],
+ vrole:['役どころ',1,[['ナレーター','narrator'],['アニメのヒロイン','anime heroine'],['少年主人公','young hero'],['お姉さん','mature big-sister type'],['執事','butler'],['悪役','villain'],['魔法使いのおじいさん','old wizard'],['ラジオDJ','radio DJ'],['ASMR','ASMR whisperer'],['ゲームのアナウンス','game announcer']]],
+ vpitch:['声の高さ',1,[['低い','low-pitched'],['少し低め','slightly low-pitched'],['ふつう','medium-pitched'],['高め','high-pitched']]],
+ vtone:['声質',0,[['あたたかい','warm'],['クール','cool and composed'],['明るい','bright'],['やわらかい','soft'],['かわいい','cute'],['透明感','clear and airy'],['息まじり','breathy'],['ハスキー','husky'],['力強い','powerful'],['渋い','deep and gravelly']]],
+ vmood:['話し方',0,[['元気','energetic'],['落ち着いた','calm'],['優しい','gentle'],['眠そう','sleepy'],['自信たっぷり','confident'],['おどおど','shy and hesitant'],['いたずらっぽい','playful'],['ミステリアス','mysterious'],['偉そう','arrogant'],['悲しげ','melancholic']]],
+ vspeed:['速さ',1,[['ゆっくり','slow'],['ふつう','moderate'],['早口','fast']]],
+ vq:['音質',1,[['スタジオ品質','studio-quality recording'],['ラジオ風','radio broadcast quality'],['電話越し','phone call quality'],['古いレコード','vintage recording']]],
+ // 音楽（Suno）
+ genre:['ジャンル',0,[['J-POP','J-pop'],['アニソン','anime opening theme'],['シティポップ','city pop'],['ロック','rock'],['ポップパンク','pop punk'],['バラード','ballad'],['Lo-fi','lo-fi hip hop'],['EDM','EDM'],['フューチャーベース','future bass'],['シンセウェーブ','synthwave'],['ジャズ','jazz'],['ボサノバ','bossa nova'],['アコースティック','acoustic folk'],['オーケストラ','orchestral'],['ゲーム音楽','video game soundtrack'],['和風','traditional Japanese'],['ヒップホップ','hip hop'],['R&B','R&B'],['メタル','metal']]],
+ mmood:['雰囲気',0,[['明るい','upbeat'],['切ない','bittersweet'],['エモい','emotional'],['かわいい','cute'],['かっこいい','cool'],['壮大','epic'],['癒し','relaxing'],['ノスタルジック','nostalgic'],['ダーク','dark'],['夢見心地','dreamy']]],
+ tempo:['テンポ',1,[['ゆっくり','slow tempo'],['ミドル','mid-tempo'],['速い','fast tempo'],['とても速い','very fast tempo']]],
+ era:['年代',1,[['80年代','80s'],['90年代','90s'],['2000年代','2000s'],['今っぽい','modern']]],
+ vocal:['ボーカル',1,[['女性ボーカル','female vocals'],['男性ボーカル','male vocals'],['デュエット','male and female duet'],['合唱','choir'],['ささやき声','whispered vocals'],['インスト（歌なし）','instrumental']]],
+ vstyle:['歌い方',0,[['透き通った','airy vocals'],['力強い','powerful vocals'],['かわいい','cute vocals'],['ハスキー','raspy vocals'],['ラップ','rap']]],
+ inst:['楽器',0,[['ピアノ','piano'],['アコギ','acoustic guitar'],['エレキギター','electric guitar'],['スラップベース','slap bass'],['ドラム','drums'],['シンセ','synthesizer'],['ストリングス','strings'],['ブラス','brass section'],['サックス','saxophone'],['オルゴール','music box'],['琴','koto'],['三味線','shamisen'],['808ベース','808 bass']]],
+ lang:['歌詞の言語',1,[['日本語','Japanese lyrics'],['英語','English lyrics'],['日英ミックス','Japanese and English lyrics']]]
 };
 const CH=['type','age','hairc','hairs','eyes','wear','acc','expr','pose','gaze'];
 const SECT={compchips:['shot','dir','height','frame'],scenechips:['place','time','weather','light','mood'],stylechips:['art','color']};
-const TARGETS=[['sd','Stable Diffusion・NovelAI'],['mj','Midjourney'],['nl','ChatGPT・Gemini（英語）'],['ja','日本語で']];
+const VSECT={vchips1:['vgender','vage','vlang','vrole'],vchips2:['vpitch','vtone','vmood','vspeed','vq']};
+const MSECT={mchips1:['genre','mmood','tempo','era'],mchips2:['vocal','vstyle','inst','lang']};
+const VTAGS=[['ささやく','[whispers]'],['笑う','[laughs]'],['くすっと','[chuckles]'],['ため息','[sighs]'],['息をつく','[exhales]'],['ワクワク','[excited]'],['うれしそう','[happy]'],['悲しそう','[sad]'],['怒って','[angry]'],['泣きながら','[crying]'],['叫ぶ','[shouting]'],['興味しんしん','[curious]'],['皮肉っぽく','[sarcastic]'],['いたずらっぽく','[mischievously]'],['間をあける','…']];
+const MTAGS=['[Intro]','[Verse]','[Pre-Chorus]','[Chorus]','[Bridge]','[Instrumental]','[Guitar Solo]','[Break]','[Outro]','[End]'];
+const SKEL='[Intro]\n\n[Verse]\n\n\n[Pre-Chorus]\n\n\n[Chorus]\n\n\n[Verse]\n\n\n[Chorus]\n\n\n[Bridge]\n\n\n[Chorus]\n\n\n[Outro]\n';
+const MODES={
+ img:{lead:'キャラクターと構図をボタンで選ぶだけで、画像生成AIにそのまま貼れるプロンプトができる。まずは使うAIを選んで。',
+  targets:[['sd','Stable Diffusion・NovelAI'],['pixai','PixAI'],['mj','Midjourney'],['nl','ChatGPT・Gemini（英語）'],['ja','日本語で']],
+  nav:[['chara','キャラクター'],['comp','構図'],['scene','場面'],['style','画風'],['finish','仕上げ']]},
+ voice:{lead:'声の性別や年齢、声質を選ぶと、ElevenLabsの声デザインに貼る説明文ができる。感情タグ付きのセリフも一緒に作れる。',
+  targets:[['el','ElevenLabs']],nav:[['vbase','どんな声？'],['vfeel','声の感じ'],['vscript','セリフ']]},
+ music:{lead:'ジャンルや雰囲気、楽器を選ぶと、Sunoの「スタイル」欄に貼る文ができる。構成タグ付きの歌詞もここで整えられる。',
+  targets:[['suno','Suno']],nav:[['mstyle','曲のスタイル'],['msound','歌と楽器'],['mlyric','歌詞']]}
+};
+const TNAME={sd:'SD',pixai:'PixAI',mj:'MJ',nl:'ChatGPT',ja:'日本語',el:'ElevenLabs',suno:'Suno'};
 const ARS=['1:1','2:3','3:4','4:3','16:9','9:16'];
 const SIZE={'1:1':'1024×1024','2:3':'832×1216','3:4':'896×1152','4:3':'1152×896','16:9':'1344×768','9:16':'768×1344'};
 const COLORS=['#e8336a','#3d6bff','#f2a20c','#18a88a'];
@@ -208,11 +294,16 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const item=(g,tag)=>G[g][2].find(x=>x[1]===tag);
 let uid=Date.now();
 const newChar=()=>({id:++uid,name:'',sel:{type:['1girl']},outfit:'',extra:''});
-const fresh=()=>({target:'sd',ar:'3:4',cur:0,chars:[newChar()],sel:{shot:['upper body'],dir:['three-quarter view'],art:['anime style']},place:'',add:'',neg:'',q:true,negDef:true,niji:false});
+const freshVoice=()=>({sel:{vgender:['female'],vage:['young adult'],vlang:['Japanese'],vtone:['soft'],vmood:['gentle'],vspeed:['moderate'],vq:['studio-quality recording']},extra:'',script:'[excited] ねえ、聞いて！今日ね、すっごくいいことがあったの。[laughs] …でも、まだ内緒。[whispers] あとで、こっそり教えてあげるね。[sighs] 待ちきれないなあ。ちゃんと最後まで聞いてくれたら、きっとあなたも笑顔になるよ。じゃあ、また明日ね。'});
+const freshMusic=()=>({sel:{genre:['J-pop','city pop'],mmood:['nostalgic'],tempo:['mid-tempo'],vocal:['female vocals'],inst:['synthesizer','slap bass'],lang:['Japanese lyrics']},bpm:'',extra:'',title:'',lyrics:''});
+const freshImg=()=>({target:'sd',ar:'3:4',cur:0,chars:[newChar()],sel:{shot:['upper body'],dir:['three-quarter view'],art:['anime style']},place:'',add:'',neg:'',q:true,negDef:true,niji:false});
+const fresh=()=>Object.assign({mode:'img',voice:freshVoice(),music:freshMusic()},freshImg());
 let S=fresh(),lib=[],hist=[],undo=null;
-try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d){if(d.S&&d.S.chars&&d.S.chars.length)S=Object.assign(fresh(),d.S);lib=d.lib||[];hist=d.hist||[]}}catch(e){}
+const load=d=>{if(d&&d.S&&d.S.chars&&d.S.chars.length){S=Object.assign(fresh(),d.S);S.voice=Object.assign(freshVoice(),S.voice);S.music=Object.assign(freshMusic(),S.music)}lib=d?.lib||lib;hist=d?.hist||hist};
+try{load(JSON.parse(localStorage.getItem(KEY)||'null'))}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({S,lib,hist}))}catch(e){}};
 const cur=()=>S.chars[Math.min(S.cur,S.chars.length-1)];
+const selOf=sc=>({c:cur().sel,s:S.sel,v:S.voice.sel,m:S.music.sel})[sc];
 
 // ---------- 画面の部品 ----------
 function chipGroup(g,sel,scope){
@@ -227,16 +318,30 @@ function drawTabs(){
  $('cchips').innerHTML=CH.map(g=>chipGroup(g,c.sel,'c')).join('');
 }
 function drawStatic(){
- $('targets').innerHTML=TARGETS.map(([k,l])=>`<button data-t="${k}" aria-pressed="${S.target===k}">${l}</button>`).join('');
+ const M=MODES[S.mode];
+ if(!M.targets.some(t=>t[0]===S.target)&&S.mode==='img')S.target='sd';
+ document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===S.mode));
+ document.querySelectorAll('[data-m]').forEach(d=>d.hidden=d.dataset.m!==S.mode);
+ $('lead').textContent=M.lead;
+ const tg=S.mode==='img'?S.target:M.targets[0][0];
+ $('targets').innerHTML=M.targets.map(([k,l])=>`<button data-t="${k}" aria-pressed="${tg===k}">${l}</button>`).join('');
+ $('navl').innerHTML=[...M.nav,['saved','保存と履歴']].map(([id,l])=>`<a href="#${id}">${l}</a>`).join('');
+ $('ars').hidden=S.mode!=='img';
  $('ars').innerHTML=ARS.map(a=>`<button data-ar="${a}" aria-pressed="${S.ar===a}">${a}</button>`).join('');
  for(const id in SECT)$(id).innerHTML=SECT[id].map(g=>chipGroup(g,S.sel,'s')).join('');
- const opts=[['q','高画質の言葉を足す'],['negDef','よくある失敗を避ける（SD用）'],['niji','アニメ向けモード --niji（MJ用）']];
+ for(const id in VSECT)$(id).innerHTML=VSECT[id].map(g=>chipGroup(g,S.voice.sel,'v')).join('');
+ for(const id in MSECT)$(id).innerHTML=MSECT[id].map(g=>chipGroup(g,S.music.sel,'m')).join('');
+ $('vtags').innerHTML=VTAGS.map(([l,t])=>`<button data-ins="${esc(t)}" data-into="vtext" title="${esc(t)}">${esc(l)}</button>`).join('');
+ $('mtags').innerHTML=MTAGS.map(t=>`<button data-ins="${t}" data-into="mlyrics">${t}</button>`).join('');
+ const opts=[['q','高画質の言葉を足す'],['negDef','よくある失敗を避ける（SD・PixAI用）'],['niji','アニメ向けモード --niji（MJ用）']];
  $('opts').innerHTML=opts.map(([k,l])=>`<button data-o="${k}" aria-pressed="${!!S[k]}">${l}</button>`).join('');
  $('place').value=S.place;$('add').value=S.add;$('neg').value=S.neg;
+ $('vextra').value=S.voice.extra;$('vtext').value=S.voice.script;
+ $('mbpm').value=S.music.bpm;$('mextra').value=S.music.extra;$('mtitle').value=S.music.title;$('mlyrics').value=S.music.lyrics;
 }
 function drawLists(){
- $('lib').innerHTML=lib.length?lib.map((c,i)=>`<div class="item"><span>${esc(c.name||'名前なし')}　<small>${esc(charJa(c))}</small></span><button data-load="${i}">呼び出す</button><button data-unlib="${i}" aria-label="削除">削除</button></div>`).join(''):'<p class="empty">「このキャラを保存」を押すとここに並ぶ。次からワンタップで呼び出せる。</p>';
- $('hist').innerHTML=hist.length?hist.map((h,i)=>`<div class="item"><span>${esc(h.text.split('\n')[0])}</span><small>${esc(h.when)}</small><button data-hcopy="${i}">コピー</button><button data-hdel="${i}" aria-label="削除">削除</button></div>`).join(''):'<p class="empty">コピーしたプロンプトはここに残る（最新30件）。</p>';
+ $('lib').innerHTML=lib.length?lib.map((c,i)=>`<div class="item"><span>${esc(c.name||'名前なし')}　<small>${esc(charJa(c))}</small></span><button data-load="${i}">呼び出す</button><button data-unlib="${i}" aria-label="削除">削除</button></div>`).join(''):'<p class="empty">絵の画面で「このキャラを保存」を押すとここに並ぶ。次からワンタップで呼び出せる。</p>';
+ $('hist').innerHTML=hist.length?hist.map((h,i)=>`<div class="item"><span>${h.t?`<small>${esc(TNAME[h.t]||'')}</small> `:''}${esc(h.text.split('\n')[0])}</span><small>${esc(h.when)}</small><button data-hcopy="${i}">コピー</button><button data-hdel="${i}" aria-label="削除">削除</button></div>`).join(''):'<p class="empty">コピーしたプロンプトはここに残る（最新30件）。</p>';
 }
 
 // ---------- プロンプトを組み立てる ----------
@@ -245,6 +350,7 @@ const nat=(g,tag)=>{const it=item(g,tag);return it?(it[2]||it[1]):tag};
 const ja=(g,tag)=>{const it=item(g,tag);return it?it[0]:tag};
 const list=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
 const clean=a=>a.map(s=>String(s).trim()).filter(Boolean);
+const an=w=>(/^[aeiou]/i.test(w)?'an ':'a ')+w;
 function charTags(c,multi){
  const s=c.sel,t=v(s,'type')[0];
  const head=t?(multi?(t==='1girl'?'girl':t==='1boy'?'boy':t):t):'';
@@ -273,15 +379,44 @@ function countTag(){
  return clean([g?g+(g>1?'girls':'girl'):'',b?b+(b>1?'boys':'boy'):'']);
 }
 const sc=gs=>gs.flatMap(g=>v(S.sel,g));
+function buildVoice(){
+ const V=S.voice,s=V.sel,f=g=>v(s,g)[0]||'';
+ const lang=f('vlang');
+ let d=clean([f('vage'),f('vgender')]).join(' ');
+ d=an(d?d+' voice':'voice');
+ if(lang)d+=/English/.test(lang)?` with ${an(lang)} accent`:` speaking ${lang}`;
+ const desc=[d[0].toUpperCase()+d.slice(1)+'.'];
+ const tone=clean([f('vpitch'),...v(s,'vtone')]);
+ if(tone.length)desc.push(`The voice is ${list(tone)}.`);
+ const mood=v(s,'vmood');
+ if(mood.length||f('vspeed'))desc.push(`${mood.length?list(mood)[0].toUpperCase()+list(mood).slice(1):'Natural'} delivery${f('vspeed')?` at ${an(f('vspeed'))} pace`:''}.`);
+ if(f('vrole'))desc.push(`Sounds like ${an(f('vrole'))}.`);
+ if(V.extra.trim())desc.push(V.extra.trim().replace(/([^.!?])$/,'$1.'));
+ if(f('vq'))desc.push(f('vq')[0].toUpperCase()+f('vq').slice(1)+'.');
+ const n=[...V.script.replace(/\[[^\]]*\]/g,'').trim()].length;
+ return [{lb:'声の説明（Voice Designに貼る）',text:desc.join(' ')},{lb:`セリフ（${n}文字）`,text:V.script.trim()||'（セリフ欄に書くとここに出る）'}];
+}
+function buildMusic(){
+ const M=S.music,s=M.sel,f=g=>v(s,g)[0]||'';
+ const inst=f('vocal')==='instrumental';
+ const style=clean([...v(s,'genre').map((g,i)=>i===0&&f('era')?f('era')+' '+g:g),...v(s,'mmood'),f('tempo'),M.bpm.trim()?M.bpm.trim().replace(/\D/g,'')+' BPM':'',f('vocal'),...(inst?[]:v(s,'vstyle')),...v(s,'inst'),inst?'':f('lang'),M.extra]).join(', ');
+ const out=[{lb:`スタイル（${style.length}文字）`,text:style||'（ジャンルなどを選ぶとここに出る）'},
+  {lb:'歌詞',text:M.lyrics.trim()||(inst?'[Instrumental]':'（歌詞欄に書くとここに出る）')}];
+ if(M.title.trim())out.push({lb:'タイトル',text:M.title.trim()});
+ return out;
+}
 function build(){
+ if(S.mode==='voice')return buildVoice();
+ if(S.mode==='music')return buildMusic();
  const n=S.chars.length,s=S.sel,neg=S.neg.trim();
  const comp=sc(['shot','dir','height','frame']),scene=clean([S.place,...sc(['place','time','weather'])]),light=sc(['light']),mood=sc(['mood']),color=sc(['color']);
  const art=v(s,'art')[0];
- if(S.target==='sd'){
-  const chars=n>1?[countTag().join(', '),S.chars.map(c=>charTags(c,true).join(', ')).join(' BREAK ')]:[charTags(S.chars[0],false).join(', ')];
-  const p=clean([S.q?'masterpiece, best quality, highly detailed':'',...chars,...comp,...scene,...light,...mood,art||'',...color,S.add]).join(', ');
+ if(S.target==='sd'||S.target==='pixai'){
+  const px=S.target==='pixai';
+  const chars=n>1?[countTag().join(', '),S.chars.map(c=>charTags(c,true).join(', ')).join(px?', ':' BREAK ')]:[charTags(S.chars[0],false).join(', ')];
+  const p=clean([S.q?(px?'masterpiece, best quality':'masterpiece, best quality, highly detailed'):'',...chars,...comp,...scene,...light,...mood,art||'',...color,S.add]).join(', ');
   const ng=clean([S.negDef?NEG_SD:'',neg]).join(', ');
-  return [{lb:'プロンプト',text:p},{lb:'ネガティブプロンプト',text:ng||'（なし）'},{lb:'おすすめサイズ（SDXL系）',text:SIZE[S.ar],small:1}];
+  return [{lb:'プロンプト',text:p},{lb:'ネガティブプロンプト',text:ng||'（なし）'},px?{lb:'サイズ',text:`PixAIの画面で縦横比 ${S.ar} を選んでね`,small:1}:{lb:'おすすめサイズ（SDXL系）',text:SIZE[S.ar],small:1}];
  }
  if(S.target==='mj'){
   const p=clean([art?nat('art',art):'',...S.chars.map(charNat),...comp,...scene,...light,...mood,...color,S.add,S.q?'highly detailed':'']).join(', ');
@@ -316,17 +451,23 @@ function build(){
  return [{lb:'プロンプト',text:out.join('\n')}];
 }
 let OUT=[];
+const curTarget=()=>S.mode==='img'?S.target:MODES[S.mode].targets[0][0];
 function drawOut(){
  OUT=build();
- $('outs').innerHTML=OUT.map((o,i)=>`<div class="out"><div class="lb"><span>${esc(o.lb)}</span>${o.small||OUT.length<2?'':`<button data-copy="${i}">これだけコピー</button>`}</div><pre>${esc(o.text)}</pre></div>`).join('');
- const free=[S.place,S.add,S.neg,...S.chars.flatMap(c=>[c.name,c.outfit,c.extra])].join('');
- $('warn').hidden=S.target==='ja'||!/[\u3040-\u30ff\u4e00-\u9fff]/.test(free);
+ const many=OUT.filter(o=>!o.small).length>1;
+ $('outs').innerHTML=OUT.map((o,i)=>`<div class="out"><div class="lb"><span>${esc(o.lb)}</span>${o.small||!many?'':`<button data-copy="${i}">これだけコピー</button>`}</div><pre>${esc(o.text)}</pre></div>`).join('');
+ const t=curTarget();
+ $('copyAll').textContent=t==='el'?'説明をコピー':t==='suno'?'スタイルをコピー':'コピー';
+ const free=S.mode==='img'?[S.place,S.add,S.neg,...S.chars.flatMap(c=>[c.name,c.outfit,c.extra])].join(''):S.mode==='voice'?S.voice.extra:S.music.extra;
+ $('warn').hidden=(S.mode==='img'&&S.target==='ja')||!/[\u3040-\u30ff\u4e00-\u9fff]/.test(free);
  drawPreview();
  save();
 }
 
-// ---------- 構図プレビュー ----------
+// ---------- プレビュー ----------
 function drawPreview(){
+ if(S.mode==='voice')return drawWave();
+ if(S.mode==='music')return drawTimeline();
  const [aw,ah]=S.ar.split(':').map(Number),H=100,W=Math.round(100*aw/ah),s=S.sel;
  const shot=v(s,'shot')[0]||'full body',dir=v(s,'dir')[0]||'front view',ht=v(s,'height')[0]||'eye level',fr=v(s,'frame'),time=v(s,'time')[0];
  const R={'extreme close-up':[.15,1],'close-up':[-.15,1.6],'upper body':[-.25,3.1],'cowboy shot':[-.3,5.4],'full body':[-.5,8.5],'wide shot':[-7,15]}[shot];
@@ -362,6 +503,38 @@ function drawPreview(){
   </g>`;
  $('pvTxt').textContent=[ja('shot',shot),ja('dir',dir),ja('height',ht),...fr.map(f=>ja('frame',f))].join('・');
 }
+function drawWave(){
+ const s=S.voice.sel,f=g=>v(s,g)[0];
+ const W=160,H=100,N={slow:26,moderate:38,fast:54}[f('vspeed')]||38;
+ const amp={'low-pitched':.45,'slightly low-pitched':.55,'medium-pitched':.68,'high-pitched':.85}[f('vpitch')]||.65;
+ const soft=v(s,'vtone').some(t=>/soft|breathy|airy/.test(t)),pow=v(s,'vtone').some(t=>/powerful|gravelly|husky/.test(t));
+ const col=f('vgender')==='male'?'#3d6bff':f('vgender')==='androgynous'?'#18a88a':'#e8336a';
+ let seed=[...S.voice.script].reduce((a,c)=>a+c.charCodeAt(0),7);
+ const rnd=()=>(seed=(seed*9301+49297)%233280)/233280;
+ const bw=(W-20)/N;
+ const bars=Array.from({length:N},(_,i)=>{
+  const env=Math.sin(Math.PI*(i+.5)/N)**.6,h=Math.max(3,(H-30)*amp*env*(pow?.75+rnd()*.25:.35+rnd()*.65));
+  return `<rect x="${10+i*bw+bw*.2}" y="${H/2-h/2}" width="${bw*.6}" height="${h}" rx="${bw*.3}" fill="${col}" opacity="${soft?.55:.95}"/>`}).join('');
+ const svg=$('pv');svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ svg.innerHTML=`<rect width="${W}" height="${H}" rx="6" fill="#f6eef8"/><line x1="8" y1="${H/2}" x2="${W-8}" y2="${H/2}" stroke="#1f1b2d" stroke-opacity=".15" stroke-width=".5"/>${bars}`;
+ const label=clean([f('vgender')&&ja('vgender',f('vgender')),f('vage')&&ja('vage',f('vage')),f('vlang')&&ja('vlang',f('vlang')),...v(s,'vtone').map(t=>ja('vtone',t))]);
+ $('pvTxt').textContent=label.join('・')||'声の形がここに出る';
+}
+function drawTimeline(){
+ const M=S.music,W=160,H=100;
+ const CO={Intro:'#c9b8e8',Verse:'#8fd3ff',PreChorus:'#ffd36b',Chorus:'#e8336a',Bridge:'#18a88a',Outro:'#c9b8e8',Instrumental:'#f2a20c',GuitarSolo:'#f2a20c',Break:'#d8d0e0',End:'#5b5170'};
+ const JA={Intro:'イントロ',Verse:'Aメロ',PreChorus:'Bメロ',Chorus:'サビ',Bridge:'Cメロ',Outro:'アウトロ',Instrumental:'間奏',GuitarSolo:'ソロ',Break:'ブレイク',End:'終わり'};
+ let secs=[...M.lyrics.matchAll(/\[([^\]]+)\]/g)].map(m=>m[1].replace(/[\s-]/g,'')).filter(k=>CO[k]);
+ const demo=!secs.length;
+ if(demo)secs=['Intro','Verse','PreChorus','Chorus','Verse','Chorus','Bridge','Chorus','Outro'];
+ const n=secs.length,gap=1.5,bw=(W-20-gap*(n-1))/n;
+ const blocks=secs.map((k,i)=>{const h=k==='Chorus'?56:k==='Bridge'||k==='PreChorus'?44:k==='Verse'?36:26,x=10+i*(bw+gap);
+  return `<rect x="${x}" y="${70-h}" width="${bw}" height="${h}" rx="2" fill="${CO[k]}" opacity="${demo?.35:1}"/>${bw>9?`<text x="${x+bw/2}" y="${80}" font-size="5.5" text-anchor="middle" fill="#1f1b2d" opacity=".75">${JA[k]}</text>`:''}`}).join('');
+ const svg=$('pv');svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ svg.innerHTML=`<rect width="${W}" height="${H}" rx="6" fill="#f6eef8"/><line x1="8" y1="70" x2="${W-8}" y2="70" stroke="#1f1b2d" stroke-opacity=".2" stroke-width=".5"/>${blocks}<text x="10" y="14" font-size="7" fill="#1f1b2d">${esc(M.title.trim()||'曲の構成')}</text>`;
+ const s=M.sel;
+ $('pvTxt').textContent=(demo?'歌詞に構成タグを入れるとここが変わる・':'')+clean([...v(s,'genre').map(g=>ja('genre',g)),M.bpm&&M.bpm.replace(/\D/g,'')+' BPM']).join('・');
+}
 
 // ---------- 操作 ----------
 function toast(msg,canUndo){
@@ -379,8 +552,16 @@ async function copy(text){
 async function copyAndLog(text){
  if(!await copy(text))return;
  const d=new Date(),when=`${d.getMonth()+1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`;
- hist=[{text,when},...hist.filter(h=>h.text!==text)].slice(0,30);
+ hist=[{text,when,t:curTarget()},...hist.filter(h=>h.text!==text)].slice(0,30);
  save();drawLists();toast('コピーした！');
+}
+function insertAt(id,txt){
+ const t=$(id),a=t.selectionStart??t.value.length,b=t.selectionEnd??a,before=t.value.slice(0,a);
+ const block=id==='mlyrics';
+ const ins=block?(before&&!before.endsWith('\n')?'\n':'')+txt+'\n':(before&&!/\s$/.test(before)&&txt!=='…'?' ':'')+txt+(txt==='…'?'':' ');
+ t.value=before+ins+t.value.slice(b);
+ t.focus();t.selectionStart=t.selectionEnd=a+ins.length;
+ t.dispatchEvent(new Event('input',{bubbles:true}));
 }
 function snap(){undo=JSON.stringify(S)}
 function redraw(){drawStatic();drawTabs();drawOut()}
@@ -389,18 +570,20 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
  const d=b.dataset;
  if(d.g){
-  const sel=d.s==='c'?cur().sel:S.sel,single=G[d.g][1],a=sel[d.g]||[];
+  const sel=selOf(d.s),single=G[d.g][1],a=sel[d.g]||[];
   sel[d.g]=a.includes(d.v)?a.filter(x=>x!==d.v):single?[d.v]:[...a,d.v];
   b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',(sel[d.g]||[]).includes(x.dataset.v)));
   if(d.g==='type'||d.g==='hairc')drawTabs();
   drawOut();return;
  }
- if(d.t){S.target=d.t;drawStatic();drawOut();return}
+ if(d.mode){S.mode=d.mode;drawStatic();drawOut();scrollTo({top:0});return}
+ if(d.t){if(S.mode==='img'){S.target=d.t;drawStatic();drawOut()}return}
  if(d.ar){S.ar=d.ar;drawStatic();drawOut();return}
  if(d.o){S[d.o]=!S[d.o];b.setAttribute('aria-pressed',S[d.o]);drawOut();return}
+ if(d.ins){insertAt(d.into,d.ins);return}
  if(d.tab){S.cur=+d.tab;drawTabs();return}
  if(d.copy){copyAndLog(OUT[+d.copy].text);return}
- if(d.load){const c=JSON.parse(JSON.stringify(lib[+d.load]));c.id=++uid;S.chars[S.cur]=c;drawTabs();drawOut();toast(`「${c.name||'キャラ'}」を呼び出した`);location.hash='chara';return}
+ if(d.load){const c=JSON.parse(JSON.stringify(lib[+d.load]));c.id=++uid;S.mode='img';S.chars[S.cur]=c;redraw();toast(`「${c.name||'キャラ'}」を呼び出した`);location.hash='chara';return}
  if(d.unlib){lib.splice(+d.unlib,1);save();drawLists();return}
  if(d.hcopy){copy(hist[+d.hcopy].text).then(ok=>ok&&toast('コピーした！'));return}
  if(d.hdel){hist.splice(+d.hdel,1);save();drawLists();return}
@@ -408,29 +591,45 @@ document.addEventListener('click',e=>{
   case 'cadd':S.chars.push(newChar());S.cur=S.chars.length-1;drawTabs();drawOut();break;
   case 'cdel':snap();S.chars.splice(S.cur,1);S.cur=Math.max(0,S.cur-1);drawTabs();drawOut();toast('キャラを外した',1);break;
   case 'csave':{const c=JSON.parse(JSON.stringify(cur()));const i=lib.findIndex(x=>x.name&&x.name===c.name);if(i>=0)lib[i]=c;else lib.unshift(c);save();drawLists();toast(i>=0?'上書き保存した':'保存した！');break}
-  case 'copyAll':copyAndLog(S.target==='sd'?`${OUT[0].text}\n\nNegative prompt: ${OUT[1].text}`:OUT[0].text);break;
+  case 'fromChar':{const c=cur(),t=v(c.sel,'type')[0],a=v(c.sel,'age')[0],vs=S.voice.sel;
+   const g={'1girl':'female','mature female':'female','1boy':'male','mature male':'male'}[t];
+   if(g)vs.vgender=[g];
+   const age={child:'child',teenager:'teenage','young adult':'young adult','middle-aged':'middle-aged',elderly:'elderly'}[a]||(t==='1girl'||t==='1boy'?'teenage':t?.startsWith('mature')?'young adult':'');
+   if(age)vs.vage=[age];
+   const ex=v(c.sel,'expr');
+   if(ex.some(x=>/smile|grin/.test(x)))vs.vmood=[...new Set([...(vs.vmood||[]),'energetic'])];
+   if(ex.includes('expressionless')||ex.includes('serious'))vs.vmood=[...new Set([...(vs.vmood||[]),'calm'])];
+   if(ex.includes('sleepy'))vs.vmood=[...new Set([...(vs.vmood||[]),'sleepy'])];
+   drawStatic();drawOut();toast(`「${c.name||'キャラ'+(S.cur+1)}」から設定した`);break}
+  case 'skel':if(!S.music.lyrics.trim()||S.music.lyrics.trim()===''){S.music.lyrics=SKEL;$('mlyrics').value=SKEL;drawOut()}else insertAt('mlyrics','\n'+SKEL);break;
+  case 'copyAll':copyAndLog((S.mode==='img'&&(S.target==='sd'||S.target==='pixai'))?`${OUT[0].text}\n\nNegative prompt: ${OUT[1].text}`:OUT[0].text);break;
   case 'grow':{const o=$('panel').classList.toggle('open');b.textContent=o?'たたむ':'広げる';b.setAttribute('aria-expanded',o);break}
   case 'rand':{snap();const pick=a=>a[Math.floor(Math.random()*a.length)][1];
    for(const g of ['shot','dir','height','time','place','light','mood'])S.sel[g]=[pick(G[g][2])];
    S.sel.frame=Math.random()<.5?[pick(G.frame[2])]:[];S.sel.weather=Math.random()<.5?[pick(G.weather[2])]:[];
    drawStatic();drawOut();toast('おまかせで選んだ',1);break}
-  case 'reset':snap();S=fresh();redraw();toast('ぜんぶ消した',1);break;
+  case 'reset':snap();
+   if(S.mode==='voice')S.voice=Object.assign(freshVoice(),{sel:{},script:''});
+   else if(S.mode==='music')S.music=Object.assign(freshMusic(),{sel:{}});
+   else Object.assign(S,freshImg());
+   redraw();toast('入力を消した',1);break;
   case 'toastBtn':if(undo){S=JSON.parse(undo);undo=null;redraw();$('toast').hidden=true}break;
  }
 });
+const FIELDS={place:['',  'place'],add:['','add'],neg:['','neg'],vextra:['voice','extra'],vtext:['voice','script'],mbpm:['music','bpm'],mextra:['music','extra'],mtitle:['music','title'],mlyrics:['music','lyrics']};
 document.addEventListener('input',e=>{
  const id=e.target.id,c=cur();
  if(id==='cname'){c.name=e.target.value;$('ctabs').querySelector('[aria-pressed=true]').lastChild.textContent=c.name||'キャラ'+(S.cur+1)}
  else if(id==='coutfit')c.outfit=e.target.value;
  else if(id==='cextra')c.extra=e.target.value;
- else if(id in {place:1,add:1,neg:1})S[id]=e.target.value;
+ else if(FIELDS[id]){const [o,k]=FIELDS[id];(o?S[o]:S)[k]=e.target.value}
  else return;
  drawOut();
 });
-addEventListener('claude:export',e=>e.detail.setRows('#hist',hist.map(h=>({'日時':h.when,'プロンプト':h.text}))));
+addEventListener('claude:export',e=>e.detail.setRows('#hist',hist.map(h=>({'日時':h.when,'行き先':TNAME[h.t]||'','プロンプト':h.text}))));
 const h=self.claude?.hot;
 h?.snapshot(()=>({S,lib,hist}));
-const start=d=>{if(d&&d.S){S=Object.assign(fresh(),d.S);lib=d.lib||lib;hist=d.hist||hist}redraw();drawLists()};
+const start=d=>{if(d&&d.S)load(d);redraw();drawLists()};
 h?.ready?h.ready(start):start();
 if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.host))navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
