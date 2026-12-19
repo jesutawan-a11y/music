@@ -9,6 +9,8 @@ async function put(key,res){if(res.ok||res.type==='opaque')(await caches.open(CA
 self.addEventListener('fetch',e=>{
  const req=e.request;if(req.method!=='GET')return;
  const u=new URL(req.url);
+ // サブフォルダ（例：prompt/）の別アプリはここで扱わない
+ if(u.origin===location.origin&&/\//.test(u.pathname.slice(new URL(self.registration.scope).pathname.length)))return;
  if(req.mode==='navigate'){ // 画面は新しい版を優先し、つながらなければ保存版
   const net=fetch(req.url,{cache:'no-cache'}).then(r=>put('./',r));
   e.waitUntil(net.catch(()=>{}));
